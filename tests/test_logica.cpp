@@ -220,4 +220,8 @@ static void modem() {
   for (int i = 0; i < 40; i++) f.m.invia("+390000000000", "x", i % 2); V(f.m.inCoda() == 20);
 }
 
-int main() { zone(); sirena(); blocco(); varie(); batterie(); testi(); spostamento(); modem(); printf("\nVerifiche superate: %d, fallite: %d\n", ok, ko); return ko != 0; }
+// Senza argomenti esegue tutto; con un numero da 0 a 7 un solo gruppo (cosi' i gruppi girano in parallelo).
+int main(int argc, char **argv) {
+  void (*const gruppi[])() = {zone, sirena, blocco, varie, batterie, testi, spostamento, modem};
+  for (int i = 0; i < 8; i++) if (argc < 2 || atoi(argv[1]) == i) gruppi[i]();
+  printf("\nVerifiche superate: %d, fallite: %d\n", ok, ko); return ko != 0; }

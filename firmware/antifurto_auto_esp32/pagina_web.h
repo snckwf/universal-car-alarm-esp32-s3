@@ -198,7 +198,7 @@ function disegna(){
  $('arco').setAttribute('d',arm?'M139 211V201A11 11 0 0 1 161 201V211':'M139 211V195A11 11 0 0 1 161 195V199');
  mostra('sq',s.quadro);mostra('sb',s.blocco);
  const ul=$('zone'),u2=$('zone2');ul.textContent='';u2.textContent='';
- s.z.forEach((z,i)=>{mostra('z'+i,z.p);if(!z.p)return;const[c,x]=zonaTesto(z);$('z'+i).setAttribute('class','zona '+c+(z.a?' apre':''));
+ s.z.forEach((z,i)=>{mostra('z'+i,z.p);if(!z.p)return;let[c,x]=zonaTesto(z);if(i>3)x=x.replace(/a(?=,|$)/g,'o');$('z'+i).setAttribute('class','zona '+c+(z.a?' apre':''));
   const li=()=>el('li',{},el('span',{className:'n',textContent:z.n}),el('span',{className:'s '+c,textContent:x}));ul.append(li());const q=li();q.className='campo';q.lastChild.style.textAlign='right';u2.append(q);});
  const g=$('grande');g.textContent=arm?'DISINSERISCI':s.attesa?'ANNULLA IL BLOCCO IN ATTESA':'INSERISCI';g.className=arm||s.attesa?'dis':'';g.disabled=s.officina;
  $('b-sirena').disabled=!s.sirena;$('b-trova').disabled=s.stato>=3;$('b-tragh').disabled=arm||s.officina;$('b-off').disabled=s.officina;mostra('officina',s.officina);mostra('pindef',s.pindef);
@@ -232,7 +232,7 @@ const SEZ=[
 ['Tempi','',[['uscita','Tempo di uscita','n','s'],['ingresso','Tempo di ingresso (zone ritardate)','n','s'],['sirena','Durata allarme','n','s, sempre sotto i 3 minuti'],['maxall','Allarmi massimi per zona','n','']]],
 ['Sirena e squilli','',[['squilli','Squilli di conferma','b'],['notte','Squilli silenziosi di notte','b'],['notteda','Dalle','o'],['nottea','Alle','o']],'Il silenzioso vale solo per gli squilli, mai per l\'allarme, e solo con l\'ora valida.'],
 ['Frecce','',[['frmodo','Pulsante delle quattro frecce','s',['A ritorno (impulso)','A scatto (mantenuto)']],['frimp','Durata impulso','n','ms'],['frper','Tempo di un lampeggio','n','ms'],['frins','Lampeggi all\'inserimento','n',''],['frdis','Lampeggi al disinserimento','n',''],['frall','Lampeggiano in allarme','b']]],
-['Blocco motore','',[['blocco','Usa il blocco motore','b'],['blporta','Quando si eccita','s',['A quadro acceso','Anche da portiera']]],'Agisce solo sull\'avviamento e solo ad antifurto inserito: a quadro acceso, oppure anche durante l\'allarme di una portiera.'],
+['Blocco motore','',[['blocco','Usa il blocco motore','b'],['blporta','Quando si eccita','s',['Quadro acceso','Anche portiera']]],'Agisce solo sull\'avviamento e solo ad antifurto inserito: a quadro acceso, oppure anche durante l\'allarme di una portiera.'],
 ['Movimento','',[['sensore','Sensore di inclinazione e vibrazione','b'],['gradi','Inclinazione','d','gradi'],['vibra','Vibrazione','n','millesimi di g'],['gps','Controllo della posizione GPS','b'],['raggio','Raggio GPS','n','m']]],
 ['SMS','sms',[['intpos','Nuova posizione ogni','n','min'],['maxsms','SMS di posizione per evento, massimo','n','']]],
 ['Batterie','',[['vass','12 V assente sotto','v'],['vbassa','Batteria auto bassa sotto','v'],['vtamp','Tampone bassa sotto','v'],['vrip','Ripristino sopra','v'],['apoff','Spegni il Wi-Fi a batteria bassa','b'],['vap','Wi-Fi spento sotto','v'],['taraa','Taratura auto: volt letti col tester','t','va'],['tarat','Taratura tampone: volt letti col tester','t','vt']],'Lascia vuota la taratura per non cambiarla.'],

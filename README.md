@@ -49,7 +49,8 @@ This project contains **design, schematics, calculations and firmware**. Current
 | 433.92 MHz 2-channel receiver, 12-24 V | 1 | [fixed and rolling code](https://it.aliexpress.com/item/1005003573496080.html) |
 | Rolling code remote, HCS type | 1 | compatible with BFT, Benincà, Allmatic, Aprimatic, Gibidi, Sea or V2: confirm with the receiver seller |
 | MPU6050 GY-521 | 1 | tilt and vibration |
-| LM2596 module | 2 | trimmed to 7.2 V and 5.1 V, first one with a 50 V input capacitor |
+| LM2596 step-down module | 1 | trimmed to 7.2 V, charges the backup battery, with a 50 V input capacitor |
+| XL6009 step-up/step-down module | 1 | trimmed to 5.1 V. It must step **up and down**: the step-up only XL6009 module does not work here |
 | 6 V 4-4.5 Ah lead-acid battery | 1 | backup |
 | 12 V 30/40 A car relay, 5 pins | 1 | starter lock |
 | SRD-12VDC-SL-C relay | 2 | siren, hazard lights |
@@ -73,10 +74,10 @@ Avoid fixed code remotes: they are easy to clone.
 
 *Power supply and backup battery*
 
-A 6 V lead-acid battery cannot be charged from 5 V, so there are **two step-down converters in cascade**: the first one keeps the backup battery charged, the second one gives 5.1 V to ESP32 and modem.
+A 6 V lead-acid battery cannot be charged from 5 V, so there are **two converters in cascade**: an LM2596 step-down keeps the backup battery charged, an XL6009 step-up/step-down gives 5.1 V to ESP32 and modem. The second one must also step up: with the battery at 6 V, minus the diode drop, a plain step-down does not have enough headroom.
 
-- trim A: backup battery disconnected, 7.2 V output. With the battery charged, adjust for 6.85 V at its terminals
-- trim B: 5.1 V before connecting ESP32 and modem
+- trim LM2596: backup battery disconnected, 7.2 V output. With the battery charged, adjust for 6.85 V at its terminals
+- trim XL6009: 5.1 V before connecting ESP32 and modem
 - **never use USB and the 5V pin together**
 
 ![Control unit: all ESP32-S3 connections](schematics/2_centralina_esp32_en.png)
@@ -158,10 +159,10 @@ PIN commands stay disabled while the default PIN is in use. The sender of an SMS
 
 ## Current draw and battery life (calculated)
 
-- total on the 12 V side: **70-95 mA** (ESP32-S3 with Wi-Fi always on 55-70, modem and GPS 10-18, receiver up to 7)
-- 60 Ah car battery, using half of it: about **13-18 days**, alarm only
+- total on the 12 V side: **75-100 mA** (ESP32-S3 with Wi-Fi always on 60-75, modem and GPS 10-18, receiver up to 7)
+- 60 Ah car battery, using half of it: about **12-17 days**, alarm only
 - 6 V 4 Ah backup battery with 12 V disconnected: about **15-20 hours**
-- below about 6.3 V of backup battery the output drops under 5.1 V, so near the end the modem may switch off before the ESP32
+- below 5.8 V of backup battery the last SMS with the position goes out, then the control unit switches off when the battery is empty
 
 ## Getting started and customising
 

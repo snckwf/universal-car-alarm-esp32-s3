@@ -23,7 +23,7 @@ class Dis:
         for a in p: s.d += e.Dot().at(a)
     def gnd(s, *p):
         for a in p: s.d += e.Ground().at(a)
-    def txt(s, p, t, c="black", fs=10, al="left", va="center"): s.d += e.Label().at(p).label(t, fontsize=fs, color=c, halign=al, valign=va, loc="center", ofst=0)
+    def txt(s, p, t, c="black", fs=10, al="left", va="center"): s.d += e.Label().at(p).theta(0).label(t, fontsize=fs, color=c, halign=al, valign=va, loc="center", ofst=0)
     def scat(s, x, y, w, h, t, c="black", fs=10.5, riemp="#f1f5f9"):
         s.d += e.Rect(corner1=(0, 0), corner2=(w, h), fill=riemp).at((x, y)).theta(0).color(c)
         s.txt((x + w / 2 - .14, y + h / 2 - .1), t, fs=fs, al="center")
@@ -64,8 +64,8 @@ def alimentazione():
     # partitore auto
     s.filo((3.4, 0), (3.4, -.6)); s.el(e.Resistor, (3.4, -.6), (3.4, -2.6), "1M", "top"); s.punto((3.4, -3)); s.filo((3.4, -2.6), (3.4, -3)); s.el(e.Resistor, (3.4, -3), (3.4, -5), "220k", "top"); s.gnd((3.4, -5))
     s.filo((3.4, -3), (1.6, -3)); s.punto((1.6, -3)); s.el(e.Capacitor, (1.6, -3), (1.6, -5)); s.txt((1.2, -4), "100 nF", al="right"); s.gnd((1.6, -5)); s.filo((1.6, -3), (.6, -3)); s.term((.6, -3), "GPIO1")
-    s.el(e.DiodeTVS, (6.2, 0), (6.2, -2.4)); s.txt((6.6, -1.2), T("TVS 24 V\nauto", "24 V TVS\nautomotive")); s.gnd((6.2, -2.4)); 
-    s.scat(7.6, -.9, 2.6, 1.8, "LM2596 A\n7,2 V" if LN == "it" else "LM2596 A\n7.2 V"); s.filo((8.9, -.9), (8.9, -2.4)); s.gnd((8.9, -2.4))
+    s.el(e.DiodeTVS, (6.2, 0), (6.2, -2.4)); s.txt((6.6, -1.6), T("TVS 24 V\nauto", "24 V TVS\nautomotive")); s.gnd((6.2, -2.4)); 
+    s.scat(7.6, -.9, 2.6, 1.8, "LM2596\n7,2 V" if LN == "it" else "LM2596\n7.2 V"); s.filo((8.9, -.9), (8.9, -2.4)); s.gnd((8.9, -2.4))
     s.el(e.Schottky, (10.2, 0), (12.4, 0), "1N5822"); s.punto((13.6, 0)); s.filo((12.4, 0), (17, 0)); s.txt((13.6, .45), T("NODO 6,9 V", "6.9 V NODE"), VERDE, al="center")
     # tampone
     s.punto((15.6, 0)); s.filo((13.6, 0), (13.6, -.6)); s.el(e.ResistorIEC, (13.6, -.6), (13.6, -3)); s.txt((13.15, -1.8), T("2 x 10 ohm 1/2 W\nin parallelo\n(ricarica)", "2 x 10 ohm 1/2 W\nin parallel\n(charge)"), al="right")
@@ -73,17 +73,17 @@ def alimentazione():
     s.filo((13.6, -3), (13.6, -3.6), (15.6, -3.6), (15.6, -3)); s.punto((14.6, -3.6)); s.el(e.Fuse, (14.6, -3.6), (14.6, -5.4), "F3 2 A", "top"); s.punto((14.6, -5.8)); s.filo((14.6, -5.4), (14.6, -5.8))
     s.el(e.Battery, (14.6, -7.6), (14.6, -5.8)); s.txt((14, -6.9), T("Tampone piombo\n6 V 4-4,5 Ah", "Lead-acid backup\n6 V 4-4.5 Ah"), al="right"); s.gnd((14.6, -7.6))
     s.filo((14.6, -5.8), (16, -5.8)); s.el(e.Resistor, (16, -5.8), (18, -5.8), "1M"); s.punto((18.6, -5.8)); s.filo((18, -5.8), (21.6, -5.8)); s.el(e.Resistor, (18.6, -5.8), (18.6, -7.6), "220k", "top"); s.gnd((18.6, -7.6)); s.punto((20.3, -5.8)); s.el(e.Capacitor, (20.3, -5.8), (20.3, -7.6), "100 nF", "top", .25); s.gnd((20.3, -7.6)); s.term((21.6, -5.8), "GPIO2", "R")
-    s.scat(17, -.9, 2.6, 1.8, "LM2596 B\n5,1 V" if LN == "it" else "LM2596 B\n5.1 V"); s.filo((18.3, -.9), (18.3, -2.4)); s.gnd((18.3, -2.4))
+    s.scat(17, -.9, 2.6, 1.8, T("XL6009\nalza/abbassa\n5,1 V", "XL6009\nstep-up/down\n5.1 V")); s.filo((18.3, -.9), (18.3, -2.4)); s.gnd((18.3, -2.4))
     s.filo((19.6, 0), (24, 0)); s.punto((21, 0)); s.filo((21, 0), (21, 1.9), (24, 1.9)); s.scat(24, 1.4, 2.8, 1, T("ESP32-S3 pin 5V", "ESP32-S3 5V pin"))
     s.el(e.Switch, (21.4, 0), (23.6, 0), T("contatto NC\nrelè modem", "modem relay\nNC contact"), nc=True); s.punto((23.6, 0)); s.filo((23.6, 0), (24.6, 0)); s.scat(24.6, -.5, 2.2, 1, T("Modem 5V", "Modem 5V"))
     s.el(e.Capacitor2, (23.6, 0), (23.6, -2.2)); s.txt((24.1, -1.3), "1000 uF"); s.gnd((23.6, -2.2))
-    s.txt((0, -7), T("Taratura A: tampone scollegata, 7,2 V in uscita;\na tampone carica ritoccare per 6,85 V ai suoi morsetti.\nTaratura B: 5,1 V prima di collegare ESP32 e modem.\nMai USB e pin 5V insieme.", "Trim A: backup battery disconnected, 7.2 V output;\nwith the battery charged, adjust for 6.85 V at its terminals.\nTrim B: 5.1 V before connecting ESP32 and modem.\nNever use USB and the 5V pin together."), GRIGIO)
+    s.txt((0, -7), T("Taratura LM2596: tampone scollegata, 7,2 V in uscita;\na tampone carica ritoccare per 6,85 V ai suoi morsetti.\nTaratura XL6009: 5,1 V prima di collegare ESP32 e modem.\nMai USB e pin 5V insieme.", "Trim LM2596: backup battery disconnected, 7.2 V output;\nwith the battery charged, adjust for 6.85 V at its terminals.\nTrim XL6009: 5.1 V before connecting ESP32 and modem.\nNever use USB and the 5V pin together."), GRIGIO)
     s.salva("1_alimentazione_tampone", 110)
 
 def centralina():
     s = Dis(T("Centralina ESP32-S3: tutti i collegamenti", "ESP32-S3 control unit: all connections"))
     sx = [("GPIO4", T("ZONA 1 ant. sinistra", "ZONE 1 front left")), ("GPIO5", T("ZONA 2 ant. destra", "ZONE 2 front right")), ("GPIO6", T("ZONA 3 post. sinistra", "ZONE 3 rear left")), ("GPIO7", T("ZONA 4 post. destra", "ZONE 4 rear right")), ("GPIO15", T("ZONA 5 portellone", "ZONE 5 tailgate")), ("GPIO16", T("ZONA 6 cofano", "ZONE 6 bonnet")), ("GPIO17", T("TELECOMANDO", "REMOTE CONTROL")), ("GPIO11", T("PULSANTE NASCOSTO", "HIDDEN BUTTON")), ("GPIO12", T("QUADRO +15", "IGNITION +15")), ("GPIO1", T("TENSIONE AUTO", "CAR VOLTAGE")), ("GPIO2", T("TENSIONE TAMPONE", "BACKUP VOLTAGE"))]
-    dx = [("5V", T("+5,1 V da LM2596 B", "+5.1 V from LM2596 B")), ("GND", T("massa comune", "common ground")), ("GPIO13", T("RELÈ SIRENA", "SIREN RELAY")), ("GPIO21", T("RELÈ FRECCE", "HAZARD LIGHTS RELAY")), ("GPIO47", T("RELÈ BLOCCO MOTORE", "STARTER LOCK RELAY")), ("GPIO40", T("RELÈ MODEM", "MODEM RELAY")), ("GPIO14", T("LED TETTO", "ROOF LED")), ("GPIO8", T("SDA  MPU6050", "SDA  MPU6050")), ("GPIO9", T("SCL  MPU6050", "SCL  MPU6050")), ("GPIO41", T("TX  verso RX del modem", "TX  to modem RX")), ("GPIO42", T("RX  dal TX del modem", "RX  from modem TX"))]
+    dx = [("5V", T("+5,1 V da XL6009", "+5.1 V from XL6009")), ("GND", T("massa comune", "common ground")), ("GPIO13", T("RELÈ SIRENA", "SIREN RELAY")), ("GPIO21", T("RELÈ FRECCE", "HAZARD LIGHTS RELAY")), ("GPIO47", T("RELÈ BLOCCO MOTORE", "STARTER LOCK RELAY")), ("GPIO40", T("RELÈ MODEM", "MODEM RELAY")), ("GPIO14", T("LED TETTO", "ROOF LED")), ("GPIO8", T("SDA  MPU6050", "SDA  MPU6050")), ("GPIO9", T("SCL  MPU6050", "SCL  MPU6050")), ("GPIO41", T("TX  verso RX del modem", "TX  to modem RX")), ("GPIO42", T("RX  dal TX del modem", "RX  from modem TX"))]
     X, Y, W, P = 6.5, 0, 5, .8; H = P * 12
     s.scat(X, Y, W, H, "ESP32-S3\nDevKitC-1\nN16R8", fs=13)
     for i, (a, b) in enumerate(sx):
@@ -158,7 +158,7 @@ def blocchi():
     for y in (9.15, 6.95, 4.75, 2.55): fr((14.6, y), (18.4, y))
     fr((14.6, .35), (18.4, .35), "UART", dop=True); bl(27, .7, T("Telefono: SMS", "Phone: SMS"), "#fff", 4.2, 1.1); bl(27, -1.5, T("Satelliti GPS", "GPS satellites"), "#fff", 4.2, 1.1); s.d += e.Arrow(double=True).at((23.6, .7)).to((27, 1.2)).color(ARANCIO); s.d += e.Arrow().at((27, -.9)).to((23.6, 0)).color(ARANCIO)
     bl(9.4, 11.8, T("Telefono: pagina web", "Phone: web page"), "#fff", 4.8, 1.1); fr((11.8, 11.8), (11.8, 9.9), dop=True, c=ARANCIO); s.txt((12.1, 10.85), "Wi-Fi", GRIGIO, 9)
-    y = -5; bl(0, y, T("Batteria auto 12 V", "12 V car battery"), R, 4.2); bl(6.4, y, T("F1 3 A, 1N5404, TVS\nLM2596 A 7,2 V", "F1 3 A, 1N5404, TVS\nLM2596 A 7.2 V"), R, 5); bl(13.6, y, T("Nodo 6,9 V", "6.9 V node"), R, 3.4); bl(19.2, y, T("LM2596 B 5,1 V", "LM2596 B 5.1 V"), R, 4.2); bl(13.1, y - 2.8, T("Tampone 6 V 4 Ah", "6 V 4 Ah backup"), R, 4.4)
+    y = -5; bl(0, y, T("Batteria auto 12 V", "12 V car battery"), R, 4.2); bl(6.4, y, T("F1 3 A, 1N5404, TVS\nLM2596 7,2 V", "F1 3 A, 1N5404, TVS\nLM2596 7.2 V"), R, 5); bl(13.6, y, T("Nodo 6,9 V", "6.9 V node"), R, 3.4); bl(19.2, y, T("XL6009 5,1 V\n(alza/abbassa)", "XL6009 5.1 V\n(step-up/down)"), R, 4.2); bl(13.1, y - 2.8, T("Tampone 6 V 4 Ah", "6 V 4 Ah backup"), R, 4.4)
     fr((4.2, y + .75), (6.4, y + .75)); fr((11.4, y + .75), (13.6, y + .75)); fr((17, y + .75), (19.2, y + .75)); s.d += e.Arrow(double=True).at((15.3, y)).to((15.3, y - 1.3)); s.txt((15.6, y - .65), T("ricarica / scarica", "charge / discharge"), GRIGIO, 9)
     s.filo((21.3, y + 1.5), (21.3, -2.4)); s.punto((21.3, -2.4)); s.filo((11.8, -2.4), (21.3, -2.4)); fr((11.8, -2.4), (11.8, -.4)); fr((21.3, -2.4), (21.3, -.4)); s.txt((21.6, -1.7), T("tramite relè modem (NC)", "via modem relay (NC)"), GRIGIO, 9); s.txt((16.4, -2.12), "5,1 V" if LN == "it" else "5.1 V", GRIGIO, 9, "center")
     s.salva("5_schema_blocchi", 110)
