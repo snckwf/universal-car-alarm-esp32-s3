@@ -283,12 +283,13 @@ const SEZ=[
 ['SMS','sms',[['intpos','Nuova posizione ogni','n','min'],['maxsms','SMS di posizione per evento, massimo','n','']]],
 ['Batterie','',[['vass','12 V assente sotto','v'],['vbassa','Batteria auto bassa sotto','v'],['vtamp','Tampone bassa sotto','v'],['vrip','Ripristino sopra','v'],['apoff','Spegni il Wi-Fi a batteria bassa','b'],['vap','Wi-Fi spento sotto','v'],['taraa','Taratura auto: volt letti col tester','t','va'],['tarat','Taratura tampone: volt letti col tester','t','vt']],'Lascia vuota la taratura per non cambiarla.'],
 ['Comodità','',[['autoins','Inserimento automatico dopo','n','min, 0 = spento'],['reins','Reinserimento se non apri dopo','n','min, 0 = spento']],'Mai con quadro acceso o porte aperte.'],
+['Telecomando','',[['radio','Telecomando (optional)','b','Attivalo solo con il ricevitore 433 MHz montato: un tasto inserisce e disinserisce']]],
 ['Rete e accesso','rete'],['Copia e ripristino','copia']];
 const F=$('form');F.noValidate=true;let campi={};
 function campo(nome,tit,ctrl,nota){ctrl.id='c-'+nome;campi[nome]=ctrl;return el('div',{className:'campo'},el('label',{htmlFor:ctrl.id},tit,...(nota?[el('small',{textContent:nota})]:[])),ctrl);}
 const lim=k=>cfg.lim[k]||[0,0];
 function crea(c){const[k,tit,tipo,x]=c,v=cfg.v[k],[a,b]=lim(k);let e;
- if(tipo==='b'){e=el('input',{type:'checkbox',checked:!!v});return campo(k,tit,e);}
+ if(tipo==='b'){e=el('input',{type:'checkbox',checked:!!v});return campo(k,tit,e,x);}
  if(tipo==='s'){e=el('select');for(const i in x)e.append(el('option',{value:i,textContent:x[i]}));e.value=v;return campo(k,tit,e);}
  if(tipo==='o'){e=el('input',{type:'time',value:String(v/60|0).padStart(2,'0')+':'+String(v%60).padStart(2,'0')});return campo(k,tit,e);}
  if(tipo==='t'){e=el('input',{type:'number',step:'0.01',inputMode:'decimal',placeholder:S?volt(S[x]):''});return campo(k,tit,e,'Ora coefficiente '+(v/10000).toFixed(4).replace('.',','));}
@@ -328,10 +329,10 @@ async function importa(f){let j;try{j=JSON.parse(await f.files[0].text());}catch
 async function fabbrica(){if(!await finestra('Ripristino di fabbrica','Cancella impostazioni, numeri, password e registro. Poi tornano i valori di serie e il primo accesso va rifatto.',false,'Cancella tutto'))return;const r=await api('/api/fabbrica',{conferma:'RIPRISTINA'},'Password per il ripristino');if(r)avviso('Ripristino fatto: la centralina si riavvia');}
 
 // ---- prove
-const PROVE=[['tele','Telecomando','Ascolta','Premi il telecomando entro 30 s: la pressione viene solo contata','v-tele'],['sirena','Sirena','Prova','Uno squillo'],['led','LED','Prova','Acceso per 3 s'],['frecce','Frecce','Prova','Tre lampeggi'],['sms','SMS di prova','Invia','A tutti i numeri salvati','v-sms'],['gps','GPS','Accendi','','v-gps'],['sensore','Sensore di movimento','Azzera','','v-mov'],['blocco','Blocco motore','Prova','','v-blo']];
-for(const[c,t,b,n,id]of PROVE){const k=el('button',{textContent:b,onclick:()=>comando('prova',c,'Password per la prova')});k.dataset.prova=c;$('prove').append(el('div',{className:'prova'},el('span',{textContent:t}),k,el('small',{id:id||'v-'+c,textContent:n})));}
+const PROVE=[['sirena','Sirena','Prova','Uno squillo'],['led','LED','Prova','Acceso per 3 s'],['frecce','Frecce','Prova','Tre lampeggi'],['sms','SMS di prova','Invia','A tutti i numeri salvati','v-sms'],['gps','GPS','Accendi','','v-gps'],['sensore','Sensore di movimento','Azzera','','v-mov'],['blocco','Blocco motore','Prova','','v-blo'],['tele','Telecomando','Ascolta','Premi il telecomando entro 30 s: la pressione viene solo contata','v-tele']];
+for(const[c,t,b,n,id]of PROVE){const k=el('button',{textContent:b,onclick:()=>comando('prova',c,'Password per la prova')});k.dataset.prova=c;$('prove').append(el('div',{className:'prova',id:'riga-'+c},el('span',{textContent:t}),k,el('small',{id:id||'v-'+c,textContent:n})));}
 let teleDa=null,ascPrima=false;
-function aggiornaProve(){const s=S;if(s.ascolta&&!ascPrima)teleDa=s.tele;ascPrima=s.ascolta;
+function aggiornaProve(){const s=S;$('riga-tele').style.display=s.radio?'':'none';if(s.ascolta&&!ascPrima)teleDa=s.tele;ascPrima=s.ascolta;
  $('v-tele').textContent=s.ascolta?'In ascolto: premi il telecomando':teleDa!==null&&s.tele>teleDa?'Ricevuto':teleDa!==null?'Non ricevuto':'Premi il telecomando entro 30 s: la pressione viene solo contata';
  $('v-sms').textContent=s.modem.coda?'In coda: '+s.modem.coda:'A tutti i numeri salvati';$('v-gps').textContent=s.gps.on?(s.gps.ok?'Acceso, posizione '+s.gps.lat.toFixed(5)+', '+s.gps.lon.toFixed(5):'Acceso, in ricerca dei satelliti'):'Spento. La prova lo accende per 3 minuti';
  $('v-mov').textContent=s.mov.ok?'Inclinazione '+(s.mov.g/10).toFixed(1).replace('.',',')+' gradi, vibrazione '+s.mov.v+' millesimi di g':'Sensore non trovato';

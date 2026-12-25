@@ -45,7 +45,7 @@ static void riavvia() {  // la memoria resta, tutto il resto riparte
 static void accensione(ms_t inizio) { oraFinta = inizio; piedini.clear(); prefs.clear(); biscotto.clear(); setup(); gira(4000); }
 static void pronta(ms_t inizio = 1000) {  // primo accesso fatto, due numeri salvati, sessione aperta, quadro spento
   accensione(inizio); quadro(true); V(posta("/api/primo", {{"p1", P1}, {"p2", P1}, {"apw", WF}}) == 200); quadro(false); V(entra(P1) == 200);
-  V(posta("/api/config", {{"num0", N1}, {"num1", N2}, {"cod", P1}}) == 200); modem.coda_.clear();
+  V(posta("/api/config", {{"num0", N1}, {"num1", N2}, {"radio", "1"}, {"cod", P1}}) == 200); modem.coda_.clear();
 }
 static bool dentro() { return leggi("/api/stato") == 200; }
 
@@ -174,6 +174,19 @@ static void recuperoInAuto() {
   quadro(true); sms("BLOCCA " + P2); V(centrale.attesa()); nascosto(12000); V(!centrale.recuperoAuto());
 }
 
+static void telecomandoOptional() {
+  puts("telecomando optional"); pronta(); V(posta("/api/config", {{"radio", "2"}}) == 400); V(posta("/api/config", {{"radio", "0"}}) == 200 && cfg[K_RADIO] == 0);
+  prefs.m.erase("cfg"); caricaTutto(); V(cfg[K_RADIO] == 0); biscotto.clear(); V(entra(P1) == 200);          // di serie: NO
+  gira(4000); telecomando(); V(centrale.stato() == DISINSERITO && centrale.telecomandi() == 0); V(leggi("/api/stato") == 200 && nel("\"radio\":false"));
+  V(posta("/api/comando", {{"c", "prova"}, {"v", "tele"}}) == 409 && !centrale.ascoltaTelecomando()); V(posta("/api/comando", {{"c", "prova"}, {"v", "led"}}) == 200);
+  V(posta("/api/comando", {{"c", "inserisci"}}) == 200); gira(16000); V(centrale.stato() == INSERITO); telecomando(); V(centrale.stato() == INSERITO); V(posta("/api/comando", {{"c", "disinserisci"}}) == 200);
+  modem.coda_.clear(); std::string b = biscotto; for (int i = 0; i < 5; i++) entra(P2); V(inUscita(N1, "Il pulsante nascosto funziona") == 1 && inUscita(N1, "elecomando") == 0); biscotto = b;
+  gira(301000, 500); V(entra(P1) == 200); piedini[PIN_TELECOMANDO] = LOW; gira(1000); V(posta("/api/config", {{"radio", "1"}}) == 200); gira(10000); V(centrale.stato() == DISINSERITO && centrale.telecomandi() == 0);
+  riavvia(); V(cfg[K_RADIO] == 1); V(entra(P1) == 200); piedini[PIN_TELECOMANDO] = HIGH; gira(1000); V(centrale.stato() == DISINSERITO);
+  V(posta("/api/comando", {{"c", "prova"}, {"v", "tele"}}) == 200); telecomando(); V(centrale.telecomandi() == 1 && centrale.stato() == DISINSERITO); telecomando(); V(centrale.stato() == USCITA);
+  telecomando(); numero[0] = N1; modem.coda_.clear(); for (int i = 0; i < 5; i++) entra(P2); V(inUscita(N1, "Telecomando e pulsante nascosto funzionano") == 1);
+}
+
 static void oltre49giorni() {
   puts("oltre i 49,7 giorni di millis() a 32 bit"); const ms_t giro = 4294967296ULL;
   pronta(giro - 60000); V(oraFinta < giro); std::string b = biscotto; oraFinta = giro - 5000; V(leggi("/api/stato", {{"u", "1"}}) == 200); oraFinta = giro + 590000; V(dentro()); oraFinta = giro + 595000; V(!dentro());
@@ -183,8 +196,8 @@ static void oltre49giorni() {
 }
 
 int main(int argc, char **argv) {
-  void (*const gruppi[])() = {regole, primoAccesso, senzaSessione, dopoAccesso, cambio, tentativi, perSms, recuperoViaSms, recuperoInAuto, oltre49giorni};
-  for (int i = 0; i < 10; i++) if (argc < 2 || atoi(argv[1]) == i) gruppi[i]();
+  void (*const gruppi[])() = {regole, primoAccesso, senzaSessione, dopoAccesso, cambio, tentativi, perSms, recuperoViaSms, recuperoInAuto, oltre49giorni, telecomandoOptional};
+  for (int i = 0; i < 11; i++) if (argc < 2 || atoi(argv[1]) == i) gruppi[i]();
   printf("\nVerifiche superate: %d, fallite: %d\n", ok, ko);
   return ko != 0;
 }

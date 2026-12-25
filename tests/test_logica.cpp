@@ -12,7 +12,7 @@ static int ok = 0, ko = 0;
 struct Banco {
   Config c; Ingressi in; ms_t t; Centrale k; std::vector<Evento> ev;
   ms_t sirena = 0, blocco = 0; int fronti = 0, impulsi = 0, bloccoPericoloso = 0; bool pf = false, ps = false;
-  explicit Banco(std::function<void(Config &)> f = nullptr, ms_t inizio = 1000) : t(inizio), k(c) { c.diSerie(); if (f) f(c); k.avvia(Salvato(), in, t, true); }
+  explicit Banco(std::function<void(Config &)> f = nullptr, ms_t inizio = 1000) : t(inizio), k(c) { c.diSerie(); c[K_RADIO] = 1; if (f) f(c); k.avvia(Salvato(), in, t, true); }
   void gira(ms_t ms, ms_t passo = 20) {
     for (ms_t fine = t + ms; t < fine;) {
       t += passo; k.aggiorna(in, t);
@@ -131,13 +131,36 @@ static void varie() {
   Banco h0; h0.in.quadro = true; h0.gira(5000); h0.in.quadro = false; h0.gira(7200000, 100); V(h0.k.stato() == DISINSERITO);
   // traghetto
   Banco i; i.gira(4000); i.k.inserisci(F_WEB, true); i.gira(16000); i.k.movimento(C_INCLINAZIONE); V(i.k.stato() == INSERITO && i.k.traghetto()); i.in.aMassa[0] = true; i.gira(200); V(i.k.stato() == ALLARME); i.radio(); i.in.aMassa[0] = false; i.gira(4000); i.radio(); i.gira(16000); V(!i.k.traghetto()); i.k.movimento(C_INCLINAZIONE); i.gira(20); V(i.k.stato() == ALLARME);
+  // telecomando optional: di serie e' spento e l'ingresso non conta, in qualunque stato
+  { Config d; d.diSerie(); V(d[K_RADIO] == 0); auto spento = [](Config &x) { x[K_RADIO] = 0; };
+    Banco o(spento); o.gira(4000); o.radio(); V(o.k.stato() == DISINSERITO && o.k.telecomandi() == 0); V(o.k.provaTelecomando() == RIF_DISATTIVO && !o.k.ascoltaTelecomando());
+    o.k.inserisci(F_WEB); o.gira(16000); V(o.k.stato() == INSERITO); o.radio(); V(o.k.stato() == INSERITO); o.k.disinserisci(F_WEB); o.gira(4000);
+    o.in.telecomando = true; o.gira(2000); o.c[K_RADIO] = 1; o.gira(10000); V(o.k.stato() == DISINSERITO && o.k.telecomandi() == 0);   // da NO a SI con l'ingresso gia' a massa
+    o.in.telecomando = false; o.gira(1000); V(o.k.stato() == DISINSERITO); o.radio(); V(o.k.stato() == USCITA && o.k.telecomandi() == 1); o.radio(); V(o.k.stato() == DISINSERITO);
+    o.k.provaTelecomando(); o.gira(100); V(o.k.ascoltaTelecomando()); o.c[K_RADIO] = 0; o.gira(100); V(!o.k.ascoltaTelecomando()); o.radio(); V(o.k.telecomandi() == 2 && o.k.stato() == DISINSERITO);  // da SI a NO
+    o.c[K_RADIO] = 1; o.gira(1000); o.radio(); V(o.k.stato() == DISINSERITO); o.gira(3000); o.radio(); V(o.k.stato() == USCITA); }  // primi 3 s ignorati
   // prova del telecomando: conta e basta
   Banco l; l.gira(4000); l.k.provaTelecomando(); uint32_t n = l.k.telecomandi(); l.radio(); V(l.k.telecomandi() == n + 1 && l.k.stato() == DISINSERITO); l.radio(); V(l.k.stato() == USCITA);
   // oltre i 49,7 giorni di millis() a 32 bit
   Banco m(nullptr, 4294960000ULL); m.gira(4000); m.radio(); m.gira(16000); V(m.k.stato() == INSERITO); m.in.aMassa[0] = true; m.gira(200); V(m.k.stato() == ALLARME); m.gira(151000); V(m.k.stato() == INSERITO);
 }
 
+// 12 V assente: sirena, frecce e bobina del blocco non hanno alimentazione, i rele' devono restare a riposo per non consumare la tampone
+static void senza12V() {
+  puts("12 V assente: rele' a riposo");
+  for (int var = 0; var < 2; var++) for (int modo = 0; modo < 2; modo++) {
+    Banco b([&](Config &c) { c[K_VARIANTE] = var; c[K_BLOCCO_PORTA] = 1; c[K_FR_MODO] = modo; }); b.inserito();
+    b.in.v12 = false; b.k.batteriaAssente(); b.gira(200); b.in.aMassa[0] = true; b.azzera(); b.gira(60000);
+    V(b.k.stato() == ALLARME); V(b.sirena == 0 && b.impulsi == 0 && b.blocco == 0);
+    b.in.v12 = true; b.gira(100); V(b.k.uscite().blocco);                      // 12 V tornata: il blocco vale subito
+    b.gira(6000); V(b.sirena > 0 && b.impulsi > 0);
+    Banco d([&](Config &c) { c[K_VARIANTE] = var; c[K_BLOCCO_PORTA] = 1; }); d.inserito(); d.in.v12 = false; d.gira(500);
+    d.in.quadro = true; d.gira(200); V(d.k.uscite().blocco);                   // quadro acceso: blocco sempre attivo, anche se la misura dei 12 V e' in ritardo
+  }
+}
+
 static void batterie() {
+  senza12V();
   puts("batterie");
   Config c; c.diSerie(); Batterie b(c); ms_t t = 0; std::map<int, int> n;
   auto g = [&](int va, int vt, ms_t ms) { for (ms_t f = t + ms; t < f;) { t += 200; int e = b.aggiorna(va, vt, t); for (int k = 1; k < 16; k *= 2) if (e & k) n[k]++; } };
@@ -177,6 +200,13 @@ static void spostamento() {
   SensoreMovimento s(c); t = 0; s.riparti(t); int r = 0; auto camp = [&](float x, float z, int n) { for (int k = 0; k < n; k++) r = std::max(r, s.campione(x, 0, z, t += 100)); };
   camp(0, 1, 150); camp(0.0349f, 0.9994f, 300); V(r == 0); camp(0.0872f, 0.9962f, 100); V(r == 1);          // 2 gradi no, 5 si'
   r = 0; s.riparti(t); camp(0, 1, 150); camp(0.5f, 1, 5); camp(0, 1, 200); V(r == 0); for (int k = 0; k < 120; k++) r = std::max(r, s.campione(k % 2 ? 0.2f : -0.2f, 0, 1, t += 100)); V(r == 2);
+  // Contenitore montato in qualunque posizione: conta solo la variazione dall'inserimento. p[0] = verso della gravita', p[1] = asse perpendicolare
+  const float P[7][2][3] = {{{0, 0, 1}, {1, 0, 0}}, {{0, 0, -1}, {0, 1, 0}}, {{1, 0, 0}, {0, 0, 1}}, {{-1, 0, 0}, {0, 1, 0}}, {{0, 1, 0}, {0, 0, 1}}, {{0, -1, 0}, {1, 0, 0}}, {{0.6f, 0, 0.8f}, {-0.8f, 0, 0.6f}}};
+  for (auto &p : P) for (float g : {2.0f, -2.0f, 5.0f, -5.0f}) {
+    SensoreMovimento m2(c); ms_t q2 = 0; int es = 0; m2.riparti(q2);
+    auto inclina = [&](float gradi, int n) { float co = cosf(gradi / 57.29578f), se = sinf(gradi / 57.29578f); for (int k = 0; k < n; k++) es = std::max(es, m2.campione(p[0][0] * co + p[1][0] * se, p[0][1] * co + p[1][1] * se, p[0][2] * co + p[1][2] * se, q2 += 100)); };
+    inclina(0, 150); V(es == 0 && m2.gradi() < 0.1f); inclina(g, 300); V(es == (fabsf(g) > 3 ? 1 : 0));
+  }
 }
 
 // Modem finto: risponde ai comandi come da manuale

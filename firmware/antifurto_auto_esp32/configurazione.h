@@ -30,6 +30,7 @@ enum Campo : int {
   K_V_ASSENTE, K_V_BASSA, K_V_TAMPONE, K_V_RIPRISTINO, K_V_AP, K_AP_SPEGNI,
   K_TARA_AUTO, K_TARA_TAMPONE,
   K_AUTO_INS, K_REINS,
+  K_RADIO,                                     // 1 = ricevitore e telecomando 433 MHz montati (optional)
   N_CAMPI
 };
 
@@ -52,6 +53,7 @@ constexpr DefCampo CAMPI[N_CAMPI] = {
   {"vrip", 12100, 13000, 12400}, {"vap", 11000, 12500, 11900}, {"apoff", 0, 1, 1},
   {"taraa", 8000, 12000, 10000}, {"tarat", 8000, 12000, 10000},                                     // 10000 = coefficiente 1,0000
   {"autoins", 0, 60, 0}, {"reins", 0, 30, 0},                                                       // minuti, 0 = spento
+  {"radio", 0, 1, 0},
 };
 
 struct Config {

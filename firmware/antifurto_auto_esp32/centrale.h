@@ -189,7 +189,11 @@ class Centrale {
     if (quadro()) quadroVisto_ = t;
     if (tornata && armato()) scatta(C_ALIMENTAZIONE);
 
-    if (tele_.aggiorna(in.telecomando, t, 50) && tele_.valore() && t >= radioDa_) {
+    if (!c[K_RADIO]) {  // optional non montato: ingresso ignorato. Il filtro segue il livello, cosi' attivandolo a contatto chiuso non parte niente
+      tele_.avvia(in.telecomando, t);
+      radioDa_ = t + 3000;
+      ascoltaFino_ = 0;
+    } else if (tele_.aggiorna(in.telecomando, t, 50) && tele_.valore() && t >= radioDa_) {
       telecomandi_++;
       if (t < ascoltaFino_) ascoltaFino_ = 0;  // prova: la pressione viene solo contata
       else if (stato_ == DISINSERITO) inserisci(F_TELECOMANDO);
@@ -314,7 +318,7 @@ class Centrale {
   Esito provaSirena() { if (stato_ != DISINSERITO) return RIF_STATO; squillo_.suona(1, 200, 250, ora_); return FATTO; }
   Esito provaFrecce() { if (stato_ != DISINSERITO) return RIF_STATO; frecce_.lampeggi(3, ora_, 0, c[K_FR_PERIODO]); return FATTO; }
   Esito provaLed() { if (stato_ != DISINSERITO) return RIF_STATO; ledFino_ = ora_ + 3000; return FATTO; }
-  Esito provaTelecomando() { if (stato_ != DISINSERITO) return RIF_STATO; ascoltaFino_ = ora_ + 30000; return FATTO; }
+  Esito provaTelecomando() { if (!c[K_RADIO]) return RIF_DISATTIVO; if (stato_ != DISINSERITO) return RIF_STATO; ascoltaFino_ = ora_ + 30000; return FATTO; }
   Esito provaBloccoMotore() {
     if (stato_ != DISINSERITO) return RIF_STATO;
     if (officina_) return RIF_OFFICINA;
@@ -444,7 +448,7 @@ class Centrale {
     ms_t t = ora_;
     // Il blocco motore e' ricalcolato da zero a ogni giro: nessuna memoria che possa restare attiva.
     bool blocco = armato() && c[K_BLOCCO] && !sospeso_ && !officina_ &&
-                  (quadroPerBlocco() || (c[K_BLOCCO_PORTA] && allarmePorta_));
+                  (quadroPerBlocco() || (c[K_BLOCCO_PORTA] && allarmePorta_ && in_.v12));  // senza 12 V la bobina non ha alimentazione: non si spreca la tampone
     if (provaBlocco_ && (stato_ != DISINSERITO || quadro() || officina_ || t - provaBloccoDa_ >= PROVA_BLOCCO)) provaBlocco_ = false;
     blocco = blocco || provaBlocco_;
     if (blocco != u_.blocco) evento(blocco ? E_BLOCCO_ON : E_BLOCCO_OFF, provaBlocco_ ? (uint8_t)C_NESSUNA : (uint8_t)C_QUADRO, F_SISTEMA);

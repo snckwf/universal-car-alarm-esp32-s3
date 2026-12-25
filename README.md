@@ -9,7 +9,7 @@
 
 Most car alarms either just make noise or need an app and a subscription. I designed a **universal ESP32 car alarm** around the switches already fitted in doors and bonnet. It sends an **SMS with the GPS position**, flashes the hazard lights and prevents the engine from being started. Everything is set from a phone, on a local web page with no cloud.
 
-This project contains **design, schematics, calculations, firmware, a 3D printable case and three guides** (guides in Italian). Current draw and battery life are **calculated** values, print times and weights are **slicer estimates**, and there is a list of bench tests to do before going anywhere near a car.
+This project contains **design, schematics, calculations, firmware, four 3D printable cases and three guides** (guides in Italian). Current draw and battery life are **calculated** values, print times and weights are **slicer estimates**, and there is a list of bench tests to do before going anywhere near a car.
 
 ## Why universal
 
@@ -25,7 +25,8 @@ There is **one firmware**, not tied to a car model. Everything is chosen on the 
 ## What it does
 
 - watches **6 zones**: up to 4 doors, tailgate and bonnet, with a 3 or 5 door profile
-- arms and disarms with a **rolling code remote**, from the web page or by SMS
+- arms and disarms from the **web page** or by **SMS**; it can also arm itself
+- disarms in the car with a **hidden button**, held for one second
 - on alarm: **siren** (4 s on, 1 s off), **hazard lights** and **SMS**
 - locks the **starter** with a relay that lets the car start when at rest
 - detects a car that is **lifted or moved**: more than 3 degrees of tilt, long vibration or more than 100 m from where it was armed
@@ -40,7 +41,7 @@ There is **one firmware**, not tied to a car model. Everything is chosen on the 
 
 *Block diagram*
 
-## Two variants, one firmware
+## Key start or start button
 
 |  | Key start | Start button / keyless |
 | --- | --- | --- |
@@ -52,33 +53,45 @@ There is **one firmware**, not tied to a car model. Everything is chosen on the 
 
 ## Hardware
 
+**Base**
+
 | Part | Qty | Notes |
 | --- | --- | --- |
 | ESP32-S3-DevKitC-1 N16R8 | 1 | the classic 30-pin DevKit runs out of pins |
 | A7670E modem with GNSS, 5 V, 3.3 V logic | 1 | for example [Waveshare A7670E Cat-1/GNSS HAT](https://it.aliexpress.com/item/1005012025883571.html), 4G and 2G. Check the bands for your country |
 | SIM with SMS | 1 | PIN disabled |
-| 433.92 MHz 2-channel receiver, 12-24 V | 1 | [fixed and rolling code](https://it.aliexpress.com/item/1005003573496080.html) |
-| Rolling code remote, HCS type | 1 | compatible with BFT, Benincà, Allmatic, Aprimatic, Gibidi, Sea or V2: confirm with the receiver seller |
 | MPU6050 GY-521 | 1 | tilt and vibration |
 | LM2596 step-down module | 1 | trimmed to 7.2 V, charges the backup battery, with a 50 V input capacitor |
 | XL6009 step-up/step-down module | 1 | trimmed to 5.1 V. It must step **up and down**: the step-up only XL6009 module does not work here |
 | 6 V 4-4.5 Ah lead-acid battery | 1 | backup |
 | 12 V 30/40 A car relay, 5 pins | 1 | starter lock |
-| SRD-12VDC-SL-C relay | 2 | siren, hazard lights |
-| SRD-05VDC-SL-C relay | 1 | modem restart |
+| 5 V 4-relay module, optoisolated, low level trigger | 1 | siren, hazard lights, modem and the coil of the starter lock relay |
 | 12 V outdoor piezo siren | 1 |  |
-| BC337 | 5 | 4 relays and ignition sensing |
-| 1N4007 / 1N4148 | 4 / 6 | coils / zones |
+| BC337 | 5 | 4 relay module inputs and ignition sensing |
+| 1N4007 / 1N4148 | 1 / 6 | car relay coil / zones |
 | 1N5404 / 1N5822 | 1 / 2 | input / backup |
 | 24 V TVS, SMCJ24CA type | 1 | input spikes |
-| 1/4 W resistors |  | 1k × 11, 47k × 8, 10k × 5, 1M × 2, 220k × 2, 330 Ω × 1, 150 Ω × 1 |
+| 1/4 W resistors |  | 1k × 11, 47k × 8, 10k × 5, 1M × 2, 220k × 2, 150 Ω × 1 |
 | 10 Ω 1/2 W resistors | 2 | backup battery charge |
-| Capacitors |  | 100 nF × 9, 1000 µF × 1 |
+| Capacitors |  | 100 nF × 9, 1000 µF × 2, low ESR |
 | Red 5 mm LED, push button | 1 + 1 | deterrent, hidden button |
 | Fuses with holders | 4 | 5 A, 3 A, 2 A and 1 A |
 | Pluggable terminal blocks, 5.08 mm | 3 | 6, 5 and 9 poles |
-| Case hardware |  | heat-set inserts 4 × M3 and 3 × M4, screws M3×8, M3×12, M4×14 and M4×16 |
-| 25 mm straps with buckle | 2 | hold the case to the boot lashing eyes |
+| Case hardware |  | M3 and M4 heat-set inserts, screws and cable ties: they depend on the case, full list in the guide |
+| 25 mm straps with buckle | 2 | hold the case to the lashing eyes or by its own slots |
+
+**Relay module**: some trigger on a high level, some on a low level, some are selectable. This design needs a **low level trigger with optocouplers**, driven by four BC337: with 3.3 V straight from the ESP32 a 5 V module can sit in an undefined state.
+
+**Optional: remote control.** The alarm works without it. Add these parts only if you want one:
+
+| Part | Qty | Notes |
+| --- | --- | --- |
+| 433.92 MHz 2-channel receiver, 12-24 V | 1 | [fixed and rolling code](https://it.aliexpress.com/item/1005003573496080.html) |
+| Rolling code remote, HCS type | 1 | compatible with BFT, Benincà, Allmatic, Aprimatic, Gibidi, Sea or V2: confirm with the receiver seller |
+| 1k resistor | 1 | GPIO 17 input |
+| 0.5 A fuse with holder | 1 | receiver supply |
+| Pluggable connector, 4 poles | 1 | +12 V, GND and channel 1 contact |
+| Printed tray | 1 | only for cases B, C and D: about 1 h 38 min and 25 g |
 
 Avoid fixed code remotes: they are easy to clone.
 
@@ -88,11 +101,13 @@ Avoid fixed code remotes: they are easy to clone.
 
 *Power supply and backup battery*
 
-A 6 V lead-acid battery cannot be charged from 5 V, so there are **two converters in cascade**: an LM2596 step-down keeps the backup battery charged, an XL6009 step-up/step-down gives 5.1 V to ESP32 and modem. The second one must also step up: with the battery at 6 V, minus the diode drop, a plain step-down does not have enough headroom.
+A 6 V lead-acid battery cannot be charged from 5 V, so there are **two converters in cascade**: an LM2596 step-down keeps the backup battery charged, an XL6009 step-up/step-down gives 5.1 V to ESP32, modem and relay module. The second one must also step up: with the battery at 6 V, minus the diode drop, a plain step-down does not have enough headroom.
 
 - trim LM2596: backup battery disconnected, 7.2 V output. With the battery charged, adjust for 6.85 V at its terminals
 - trim XL6009: 5.1 V before connecting ESP32 and modem
 - **never use USB and the 5V pin together**
+
+**Worst case on the 5.1 V rail (calculated)**: with siren, hazard lights and starter lock on while the modem transmits, about 2.7 A peak for less than a millisecond and 0.9 A average. The XL6009 covers the average, the two 1000 µF capacitors cover the peak. On the bench, check that the rail never drops below 4.8 V.
 
 ![Control unit: all ESP32-S3 connections](schematics/2_centralina_esp32_en.png)
 
@@ -102,24 +117,24 @@ A 6 V lead-acid battery cannot be charged from 5 V, so there are **two converter
 | --- | --- |
 | 4, 5, 6, 7 | doors: front left, front right, rear left, rear right |
 | 15, 16 | tailgate, bonnet |
-| 17 | remote control |
+| 17 | remote control, only with the optional kit |
 | 11 | hidden button |
 | 12 | ignition +15 |
 | 1, 2 | car and backup voltage |
-| 13, 21, 47, 40 | relays: siren, hazard lights, starter lock, modem |
+| 13, 21, 40, 47 | relay module channels 1-4: siren, hazard lights, modem (on at rest), coil of the starter lock relay |
 | 14 | LED |
 | 8, 9 | MPU6050 SDA, SCL |
 | 41, 42 | modem TX, RX |
 
-![Key start variant](schematics/3_variante_a_chiave_en.png)
+![Key start](schematics/3_variante_a_chiave_en.png)
 
-*Key start variant*
+*Key start*
 
-![Start button variant](schematics/4_variante_b_start_en.png)
+![Start button](schematics/4_variante_b_start_en.png)
 
-*Start button variant*
+*Start button*
 
-Both variants use a **normally closed** contact: with the control unit off or faulty, the car starts.
+Both use the **normally closed** contact of a 30/40 A car relay fitted at the front, close to the starter wire. The module in the control unit only drives its coil: with a broken cable or the control unit off, the car starts.
 
 ## The web interface
 
@@ -131,7 +146,7 @@ The control unit creates its own Wi-Fi network: connect with your phone and open
 
 - **Auto** (Car): status, commands, voltages, last position, plus **Traghetto** (ferry: no motion sensors for that time) and **Officina** (workshop: alarm off, starter released)
 - **Impostazioni** (Settings): everything in the table below
-- **Prove** (Tests): live zones, and tests for remote, siren, LED, lights, SMS, GPS, sensor and starter lock
+- **Prove** (Tests): live zones, and tests for siren, LED, lights, SMS, GPS, sensor and starter lock
 - **Registro** (Log): last 100 events with time and cause
 
 ![Interface preview with simulated data](images/interface_settings.png)
@@ -146,7 +161,7 @@ Without signing in, the page shows only a keypad. **There is no factory password
 
 - once signed in you can arm, disarm and stop the siren. The session ends after **10 minutes** without touching the page
 - the password must be **typed again** to change password, network or phone numbers, to test the starter lock, for workshop mode, import and factory reset
-- after **5 wrong attempts** access is locked for 5 minutes, then 15, then 60, even if power is removed. The same lock covers SMS; remote and hidden button always work
+- after **5 wrong attempts** access is locked for 5 minutes, then 15, then 60, even if power is removed. The same lock covers SMS; the hidden button always works
 - **forgotten password**: a code sent by SMS to number 1, valid for 10 minutes, or in the car with ignition on, alarm disarmed and hidden button held for 10 seconds. If both are lost, erase the flash over USB and upload the firmware again
 
 **How much it protects**: 6 digits are enough because attempts are limited and because an attacker must first join the Wi-Fi network, so use a **long Wi-Fi password**, at least 16 characters. The page is plain HTTP inside the WPA2 network of the control unit, and whoever takes the unit apart and reads its flash can work out the code.
@@ -163,6 +178,7 @@ Without signing in, the page shows only a keypad. **There is no factory password
 | SMS | 3 numbers with different alerts, position interval (1-30 min), maximum per event (1-50) | 2 min, 20 SMS |
 | Batteries | thresholds, reading calibration, Wi-Fi off on low battery | car 12.0 V, backup 5.8 V, Wi-Fi 11.9 V |
 | Comfort | automatic arming, re-arming if no door is opened | off |
+| Remote control | on or off, only with the optional kit | off |
 | Network and access | Wi-Fi name and password, 6-digit password | chosen at first access |
 | Copy | export and import (without passwords and numbers), factory reset |  |
 
@@ -184,44 +200,92 @@ The password is the same 6 digits used on the web page. The sender of an SMS can
 
 ## Current draw and battery life (calculated)
 
-- total on the 12 V side: **75-100 mA** (ESP32-S3 with Wi-Fi always on 60-75, modem and GPS 10-18, receiver up to 7)
-- 60 Ah car battery, using half of it: about **12-17 days**, alarm only
+- base, on the 12 V side: **70-93 mA** (ESP32-S3 with Wi-Fi always on 60-75, modem and GPS 10-18)
+- with the optional receiver (up to 7 mA, seller data): **75-100 mA**
+- 60 Ah car battery, using half of it: about **13-18 days** for the base, 12-17 with the receiver, alarm only
 - 6 V 4 Ah backup battery with 12 V disconnected: about **15-20 hours**
 - below 5.8 V of backup battery the last SMS with the position goes out, then the control unit switches off when the battery is empty
 
-## 3D printable case
+## Four cases, pick your compartment
 
-The case measures **304 × 135 × 66 mm** and is designed to sit in the boot against the rear seat, with the backup battery inside. One side follows the slope of the seat, the other is slanted so that bags slide over it.
+The electronics are always the same, only the shape changes. **You print just one**, the one that fits your car.
 
-![Render of the open case](images/case_open.png)
+![Render of the four shapes: A boot, B underfloor, C round, D two pieces](images/case_variants.png)
 
-*Render of the open case*
+*Render of the four shapes: A boot, B underfloor, C round, D two pieces*
 
-- opens **without tools**, with two captive knobs
-- the modules sit on a **sled**: two screws and it lifts out, with the radio receiver below
+| Case | Outer size | Print time | Material | Where it goes |
+| --- | --- | --- | --- | --- |
+| A, boot | 304 × 135 × 66 mm | 28 h 52 min | 473 g | in the boot, against the rear seat |
+| B, underfloor | 286 × 161 × 58 mm | 24 h 36 min | 404 g | in the compartment under the boot floor |
+| C, round | Ø 259 × 58 mm, 62 mm centre hole | 28 h 41 min | 474 g | inside the rim of a space saver, or in the wheel well |
+| D, two pieces | 204 × 161 × 48 mm and 135 × 114 × 55 mm | 23 h 9 min | 389 g | side compartment, close to the car battery |
+
+Sizes include the strap lugs. Times and weights are **slicer estimates** with 0.2 mm layers, 4 walls, 20% infill, no supports. **ASA** is recommended, PETG is acceptable, PLA is not: a boot in the summer sun softens it.
+
+- **A** follows the slope of the seat; a **base plate** stays strapped to the lashing eyes and the case hooks onto it
+- **B** is a single layer, with 4 mm feet against water and a ribbed lid with columns for a boot floor resting on it. Its load capacity is not calculated
+- **C** has a 62 mm centre hole, to sit in the rim of a space saver with the original wheel fixing
+- **D** keeps electronics and battery apart, joined by a cable with the fuse next to the positive pole. The electronics box can stand upright, the battery must never be upside down
+
+![Render of case A, open](images/case_open.png)
+
+*Render of case A, open*
+
+- all of them open **without tools**, with captive knobs
 - three **pluggable terminal blocks**, so the control unit can be taken to the bench
-- a **base plate** stays strapped to the lashing eyes and the case hooks onto it: no holes in the floor
+- **no holes in the bodywork**: straps, hook-and-loop tape and, for B and C, a bracket on the original wheel fixing
 - the starter lock relay is **not** in the case: it goes at the front, close to the starter wire
+- the receiver of the optional remote already fits inside A; B, C and D take a separate printed tray
 
-| Part | Estimated time | Estimated material |
+The models use the declared sizes of the modules: check yours with a caliper first (relay module and its holes, XL6009, ESP32 width, modem height, GY-521 holes, battery terminals).
+
+## Which case for your car
+
+Chosen from public road tests and manuals, **not verified on the individual cars**. Treat it as a hint: equipment changes with year, engine and trim. **Measure the compartment before printing.**
+
+| Car | What is there | Case |
 | --- | --- | --- |
-| Base | 11 h 28 min | 195 g |
-| Lid | 8 h 27 min | 142 g |
-| Base plate | 5 h 48 min | 95 g |
-| Sled | 1 h 55 min | 28 g |
-| Battery bridge, cable clamp, 3 knobs | 56 min | 14 g |
-| Total | about 28 h 30 min | 474 g |
+| Fiat Panda (2012 onwards) | underfloor compartment that, according to an owner on a forum, also takes a full-size wheel | B without a wheel, C with a space saver |
+| Dacia Sandero (from 2021) | about 78 litres under the floor without a spare wheel; the LPG version has its tank there | B; A on LPG |
+| Dacia Duster (2018-2024) | on the LPG version the tank fills the wheel well | B; A on LPG |
+| Jeep Avenger | adjustable floor, tyre repair kit underneath; less room in the 4xe | B; A on the 4xe |
+| Toyota Yaris Cross | compartment under the adjustable floor on some front-wheel drive trims; less room in the AWD | B; A on the AWD |
+| Renault Clio (from 2019) and Captur (from 2020) | underfloor compartment on non-hybrid versions; hybrids have the battery there | B; A on hybrids |
+| Ford Puma | 80-litre MegaBox instead of the wheel well, washable and with a drain plug | B, raised and protected from water, or A |
+| Peugeot 2008 | double floor and compartment with the repair kit under it | B |
+| Peugeot 208 (from 2019) | well under the carpet, with kit or wheel depending on the version | B or C |
+| VW Golf 7 | adjustable double floor; GTE and e-Golf have the battery there | B; A on electrified versions |
+| Skoda Octavia (2013-2020) | underfloor compartments (max 15 kg each) and a side compartment (items up to 2.5 kg) | B or D |
+| Kia Sportage (from 2022) | underfloor compartment on petrol versions, smaller on hybrids | B; A on hybrids |
+| Hyundai Kona (from 2023) | large underfloor compartment; on the 2017-2023 series it is a shallow tray | B; A on the previous series |
+| Opel Frontera and Grandland | underfloor compartment | B |
+| Citroen C3 (2017-2024) | one road test reports that there is no underfloor compartment | A |
+| Alfa Romeo Giulia | 12 V battery in the boot, inside the right wing | D |
+| Audi A4 (B8, B9), BMW 3 Series (many generations) | 12 V battery in the boot, usually on the right | D: short supply cable |
 
-**Slicer estimates** with 0.2 mm layers, 4 walls, 20% infill, no supports. **ASA** is recommended, PETG is acceptable, PLA is not: a boot in the summer sun softens it. The model uses the declared sizes of the modules: check yours with a caliper first (XL6009, ESP32 width, modem height, GY-521 holes, battery terminals).
+- B needs at least **310 × 210 × 65 mm**
+- C needs at least **Ø 270 × 75 mm** inside the rim or the well, bracket included
+- D needs at least **215 × 175 × 60 mm** for the electronics and **145 × 125 × 65 mm** for the battery
+- for reference, spare wheel subwoofers ask for wells of about 58-65 cm in diameter and 12.5-16.5 cm in height, so B fits in an empty wheel well
 
-## Where it goes in the car
+**Watch the compartment:**
 
-![Generic boot: hatchback on the left, saloon on the right (render)](images/case_in_boot.png)
+- **LPG tank and high voltage**: nothing on the LPG tank or near the orange cables of hybrids and electric cars
+- **wheel, repair kit, towing eye and jack** must stay within reach
+- **water** collects in the wells: use the feet and never block a drain
+- **air**: do not seal the lead-acid battery in a closed space
+- **antennas**: under the floor the metal shields them. Always run GPS and GSM outside, and test the Wi-Fi before fixing everything
+- **heat**: the floor can get hot near the exhaust silencer
 
-*Generic boot: hatchback on the left, saloon on the right (render)*
+## Position, cables and antennas
+
+![Generic boot: hatchback on the left, saloon on the right (render of case A)](images/case_in_boot.png)
+
+*Generic boot: hatchback on the left, saloon on the right (render of case A)*
 
 - **hatchback or estate**: case behind the rear seat, antennas under the parcel shelf, close to the rear window
-- **saloon**: the boot is a metal box. Run the GPS and GSM antennas and the receiver wire into the cabin, above the metal shelf. If Wi-Fi is weak too, use an ESP32-S3 board with the WROOM-1U module and an external antenna
+- **saloon**: the boot is a metal box. Run the GPS and GSM antennas into the cabin, above the metal shelf. If Wi-Fi is weak too, use an ESP32-S3 board with the WROOM-1U module and an external antenna
 - **cables**: along the door sill to the engine bay, through an existing grommet
 - **always strap it down**: a loose case is a projectile under braking
 - keep Isofix anchors, lashing eyes and spare wheel accessible
@@ -232,7 +296,7 @@ The case measures **304 × 135 × 66 mm** and is designed to sit in the boot aga
 2. Copy `secrets.example.h` to `secrets.h` and change network name and password
 3. Build and upload with the command below
 4. Switch the ignition on, connect to the network, open `http://192.168.4.1` and complete the first access
-5. Choose variant and doors
+5. Choose start type and doors
 6. Save the phone numbers and send the test SMS
 
 ```
@@ -244,23 +308,28 @@ arduino-cli compile --fqbn "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,Partitio
 | Network name | `AP_NOME_PREDEFINITO` in `secrets.h` | ESP-Setup (keep it neutral) |
 | Wi-Fi password | `AP_PASSWORD_PREDEFINITA` in `secrets.h` | 8 to 63 characters |
 | 6-digit password | web page, first access | never in the code |
-| Case dimensions | top of `case/cad/contenitore_antifurto.py` | CadQuery script |
+| Case dimensions | top of `contenitore_antifurto.py` and `varianti.py` in `case/cad/` | CadQuery scripts |
 | Phone numbers | web page, SMS section | never in the code |
 | Pins | `config_pin.h` | avoid 0, 3, 19, 20, 35-37, 43-46 |
 
 `secrets.h` is used only for the first connection, then the values are changed from the web page. **Do not publish that file.**
 
+## Optional: remote control
+
+The receiver takes the protected 12 V through a 0.5 A fuse, and the contact of its channel 1, in momentary mode, goes to GPIO 17. Then tick **Telecomando (optional)** in the settings and save: it is off by default and the input is ignored. A test line appears at the bottom of the Tests page, where a press is only counted. From then on each press arms or disarms.
+
 ## Before installing it in a car
 
 ⚠️ This works on the wiring of a car. **If you have no experience, go to an auto electrician.** Bench tests first:
 
-1. Idle current, backup battery charging voltage and every zone
-2. Disconnect the 12 V: the ESP32 must not restart
-3. Time the siren: total length **under 3 minutes**
-4. SMS out and in, also with the 12 V disconnected. Test the thresholds with a bench supply and check that a short dip, as when cranking, sends no SMS
-5. Starter lock: with the control unit off the contact must stay closed and the car must start
-6. A real move of more than 100 m: the right position must arrive
-7. Finally 48 hours armed in the car, measuring the battery before and after
+1. **Relay module**, before connecting the car: one channel at a time, checking the contacts with a multimeter. At power-up the relays must stay still
+2. Idle current, backup battery charging voltage and every zone
+3. Disconnect the 12 V: the ESP32 must not restart
+4. Time the siren: total length **under 3 minutes**
+5. SMS out and in, also with the 12 V disconnected. Test the thresholds with a bench supply and check that a short dip, as when cranking, sends no SMS
+6. Starter lock: with the control unit off the contact must stay closed and the car must start
+7. A real move of more than 100 m: the right position must arrive
+8. Finally 48 hours armed in the car, measuring the battery before and after
 
 - **Fuses** close to where you take power, on every supply: 3 A control unit, 5 A siren, 2 A backup battery, 1 A ignition
 - **Curtain airbags**: on the pillar the LED wire must never run in front of or over the airbag. Leave the yellow connectors alone. Disconnect the battery negative and wait before working near airbags
@@ -269,14 +338,14 @@ arduino-cli compile --fqbn "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,Partitio
 - **Siren under 3 minutes**, as required in Italy by art. 350 of the highway code regulations. The firmware accepts no more than 170 seconds. Check the rules of your country
 - **Warranty and insurance** may be affected: ask first
 
-**Known limits**: if the **car battery is disconnected** siren, lights and receiver stay silent and only the SMS goes out; a siren with its own battery is needed for more. Without coverage no SMS is sent, and indoors the GPS gives the last known position. Whoever holds the remote can disarm even after `BLOCCA`.
+**Known limits**: if the **car battery is disconnected** siren and lights stay off and only the SMS goes out; a siren with its own battery is needed for more. Without coverage no SMS is sent, and indoors the GPS gives the last known position. With the optional kit, whoever holds the remote can disarm even after `BLOCCA`, and the receiver is off without the car battery.
 
 ## Files
 
 | Folder | Content |
 |---|---|
 | `firmware/antifurto_auto_esp32/` | Arduino sketch for ESP32-S3, comments in Italian |
-| `case/` | 3D printable case: STL, STEP, 3MF plates and the CadQuery source |
+| `case/` | the four 3D printable cases and the optional receiver tray: STL, STEP, 3MF plates and the CadQuery sources |
 | `guides/` | assembly, control unit wiring and car wiring guides (HTML, in Italian: download and open in a browser) |
 | `tests/` | tests of alarm logic and web access that run on a PC with g++ |
 | `schematics/` | five diagrams in SVG and PNG, with the Python (schemdraw) source |

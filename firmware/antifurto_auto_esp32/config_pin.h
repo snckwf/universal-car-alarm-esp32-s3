@@ -7,16 +7,18 @@
 // Porta chiusa = HIGH, porta aperta = LOW.
 constexpr uint8_t PIN_ZONA[6] = {4, 5, 6, 7, 15, 16};  // porte 1-4, portellone, cofano
 
-constexpr uint8_t PIN_TELECOMANDO = 17;      // contatto canale 1 del ricevitore verso massa (impulso)
+constexpr uint8_t PIN_TELECOMANDO = 17;      // optional: contatto canale 1 del ricevitore verso massa (impulso). Senza ricevitore resta libero
 constexpr uint8_t PIN_NASCOSTO = 11;         // pulsante nascosto verso massa
 constexpr uint8_t PIN_QUADRO = 12;           // collettore del BC337: LOW = quadro acceso
 constexpr uint8_t PIN_ADC_AUTO = 1;          // partitore 1M / 220k + 100 nF
 constexpr uint8_t PIN_ADC_TAMPONE = 2;       // partitore 1M / 220k + 100 nF
 
-constexpr uint8_t PIN_RELE_SIRENA = 13;      // BC337, 1k in base
-constexpr uint8_t PIN_RELE_FRECCE = 21;      // BC337, 1k in base
-constexpr uint8_t PIN_RELE_BLOCCO = 47;      // BC337, 330 ohm in base
-constexpr uint8_t PIN_RELE_MODEM = 40;       // BC337, 1k in base. HIGH = modem spento (contatto NC)
+// Modulo a 4 rele' da 5 V optoisolato, a trigger basso: ogni ingresso IN va al collettore di un BC337 (1k in base,
+// 10k tra base ed emettitore). Per l'ESP32 le uscite sono attive alte; all'avvio e da spento i rele' restano a riposo.
+constexpr uint8_t PIN_RELE_SIRENA = 13;      // canale 1, contatto NA
+constexpr uint8_t PIN_RELE_FRECCE = 21;      // canale 2, contatto NA
+constexpr uint8_t PIN_RELE_BLOCCO = 47;      // canale 4, contatto NA: bobina del rele' auto 30/40 A
+constexpr uint8_t PIN_RELE_MODEM = 40;       // canale 3, contatto NC: HIGH = modem spento
 constexpr uint8_t PIN_LED = 14;              // LED sul tetto, 150 ohm
 
 constexpr uint8_t PIN_SDA = 8;               // MPU6050

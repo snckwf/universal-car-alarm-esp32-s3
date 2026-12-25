@@ -397,7 +397,7 @@ Guardia::Risposta provaCodice(const std::string &dato, Fonte f, bool temporaneo,
     if (r == Guardia::SBAGLIATO) annota(E_PASS_ERRATA, C_NESSUNA, f);
     if (r == Guardia::BLOCCATO) {
       annota(E_PASS_BLOCCATA, C_NESSUNA, f);
-      modem.invia(numero[0], conOra("Troppe password errate: pagina web e comandi SMS bloccati per " + std::to_string(guardia.minutiBlocco()) + " minuti. Telecomando e pulsante nascosto funzionano"), true);
+      modem.invia(numero[0], conOra("Troppe password errate: pagina web e comandi SMS bloccati per " + std::to_string(guardia.minutiBlocco()) + (cfg[K_RADIO] ? " minuti. Telecomando e pulsante nascosto funzionano" : " minuti. Il pulsante nascosto funziona")), true);
     }
   }
   if (r == Guardia::BLOCCATO) msg = "Troppi errori: riprova tra " + std::to_string((guardia.restano(t) + 59) / 60) + " min";
@@ -654,7 +654,7 @@ void apiStato() {
     const Uscite &u = centrale.uscite();
     s += std::string("],\"quadro\":") + b01(centrale.quadro()) + ",\"blocco\":" + b01(u.blocco) + ",\"prova\":" + b01(centrale.provaBlocco()) + ",\"sirena\":" + b01(centrale.sirenaInCorso()) + ",\"frecce\":" + b01(centrale.frecceAttive() && batterie.presente());
     s += std::string(",\"attesa\":") + b01(centrale.attesa()) + ",\"sospeso\":" + b01(centrale.sospeso()) + ",\"memoria\":" + b01(centrale.memoria()) + ",\"traghetto\":" + b01(centrale.traghetto()) + ",\"officina\":" + b01(centrale.officina());
-    s += ",\"tele\":" + std::to_string(centrale.telecomandi()) + ",\"ascolta\":" + b01(centrale.ascoltaTelecomando());
+    s += std::string(",\"radio\":") + b01(cfg[K_RADIO]) + ",\"tele\":" + std::to_string(centrale.telecomandi()) + ",\"ascolta\":" + b01(centrale.ascoltaTelecomando());
     s += ",\"va\":" + std::to_string(mvAuto) + ",\"vt\":" + std::to_string(mvTampone) + ",\"v12\":" + b01(batterie.presente()) + ",\"bassa\":" + b01(mvAuto < cfg[K_V_BASSA]);
     snprintf(b, sizeof b, ",\"modem\":{\"p\":%s,\"sim\":%s,\"reg\":%s,\"csq\":%d,\"coda\":%u}", b01(modem.pronto()), b01(modem.simOk()), b01(modem.registrato()), modem.segnale(), (unsigned)modem.inCoda());
     s += b;
@@ -813,7 +813,8 @@ void apiComando() {
       else if (c == "officina" && (v == "0" || v == "1")) { centrale.impostaOfficina(v == "1", F_WEB); msg = v == "1" ? "Modo officina attivo" : "Antifurto di nuovo utilizzabile"; }
       else if (c == "prova") {
         msg = "Prova avviata";
-        if (centrale.stato() != DISINSERITO) e = RIF_STATO;
+        if (v == "tele" && !cfg[K_RADIO]) { codice = 409; msg = "Telecomando non attivo nelle impostazioni"; }
+        else if (centrale.stato() != DISINSERITO) e = RIF_STATO;
         else if (v == "sirena") e = centrale.provaSirena();
         else if (v == "led") e = centrale.provaLed();
         else if (v == "frecce") e = centrale.provaFrecce();
