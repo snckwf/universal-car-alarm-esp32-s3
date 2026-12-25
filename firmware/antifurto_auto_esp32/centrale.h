@@ -16,7 +16,8 @@ enum TipoEvento : uint8_t {
   E_AVVIO, E_INSERITO, E_SORVEGLIA, E_DISINSERITO, E_ALLARME, E_FINE_ALLARME, E_ANNULLATO, E_RIFIUTATO,
   E_ZONA_ESCLUSA, E_ZONA_RIAMMESSA, E_BLOCCO_ATTESA, E_BLOCCO_ON, E_BLOCCO_OFF, E_BLOCCO_SOSPESO, E_SIRENA_FERMATA,
   E_OFFICINA_ON, E_OFFICINA_OFF, E_12V_ASSENTE, E_BATT_BASSA, E_TAMPONE_BASSA, E_BATT_RIPRISTINO,
-  E_PIN_ERRATO, E_PIN_BLOCCATO, E_CONFIG, E_MODEM_RIAVVIO, E_SMS_FALLITO, E_SMS_IGNOTO, E_AP_SPENTO, E_AP_ACCESO, E_PROVA,
+  E_PASS_ERRATA, E_PASS_BLOCCATA, E_CONFIG, E_MODEM_RIAVVIO, E_SMS_FALLITO, E_SMS_IGNOTO, E_AP_SPENTO, E_AP_ACCESO, E_PROVA,
+  E_PRIMO_ACCESSO, E_PASS_CAMBIATA, E_PASS_RECUPERATA, E_CODICE_SMS, E_RECUPERO_AUTO,
   N_EVENTI
 };
 
@@ -28,6 +29,8 @@ constexpr ms_t STABILITA_ZONA = 3000;       // plafoniera temporizzata: porta ch
 constexpr ms_t SIRENA_MASSIMA = 170000;     // sempre sotto i 180 s dell'art. 350 reg. CdS
 constexpr ms_t QUIETE_EVENTO = 60000;       // allarmi piu' vicini di cosi' fanno parte dello stesso evento
 constexpr ms_t PROVA_BLOCCO = 5000;
+constexpr ms_t RECUPERO_PRESSIONE = 10000;  // pulsante nascosto tenuto premuto per scegliere una nuova password
+constexpr ms_t RECUPERO_DURATA = 300000;
 
 struct Ingressi {
   bool aMassa[N_ZONE] = {};   // contatto della zona chiuso verso massa
@@ -129,6 +132,11 @@ class Centrale {
     d *= 1000;
     return d > p ? (int)((d - p + 999) / 1000) : 0;
   }
+  // Password dimenticata, senza SMS: vale solo da disinserito e a quadro acceso
+  bool recuperoAuto() const { return recuperoFino_ && ora_ < recuperoFino_ && stato_ == DISINSERITO && quadro(); }
+  int recuperoResta() const { return recuperoAuto() ? (int)((recuperoFino_ - ora_ + 999) / 1000) : 0; }
+  void chiudiRecupero() { recuperoFino_ = 0; }
+  void impostaConfigurata(bool v) { configurata_ = v; }  // false = primo accesso da fare: lo segnala il LED
   const Uscite &uscite() const { return u_; }
   bool prossimo(Evento &e) {
     if (eventi_.empty()) return false;
@@ -187,7 +195,18 @@ class Centrale {
       else if (stato_ == DISINSERITO) inserisci(F_TELECOMANDO);
       else disinserisci(F_TELECOMANDO);
     }
-    nascosto_.aggiorna(in.nascosto, t, 50);
+    // Recupero della password: la pressione deve cominciare e finire da disinserito con il quadro acceso.
+    // Se era inserito la stessa pressione disinserisce soltanto: bisogna rilasciare e ripremere.
+    bool premuto = nascosto_.aggiorna(in.nascosto, t, 50) && nascosto_.valore();
+    bool adatto = configurata_ && stato_ == DISINSERITO && quadro() && !attesa_;
+    if (premuto) recuperoPremuto_ = adatto;
+    if (!adatto || !nascosto_.valore()) recuperoPremuto_ = false;
+    if (recuperoPremuto_ && nascosto_.stabile(true, t, RECUPERO_PRESSIONE)) {
+      recuperoPremuto_ = false;
+      recuperoFino_ = t + RECUPERO_DURATA;
+      evento(E_RECUPERO_AUTO, C_NESSUNA, F_PULSANTE);
+    }
+    if (recuperoFino_ && !recuperoAuto()) recuperoFino_ = 0;
     bool tenuto = nascosto_.stabile(true, t, 1000);
     if (tenuto && !nascostoUsato_) { nascostoUsato_ = true; disinserisci(F_PULSANTE); }
     if (!nascosto_.valore()) nascostoUsato_ = false;
@@ -438,7 +457,11 @@ class Centrale {
 
     bool led = false;
     switch (stato_) {
-      case DISINSERITO: led = t < ledFino_; break;
+      case DISINSERITO:
+        if (t < ledFino_) led = true;
+        else if (recuperoAuto()) led = t % 200 < 100;                                    // si puo' scegliere la nuova password
+        else if (!configurata_) led = t % 2000 < 100 || (t % 2000 >= 250 && t % 2000 < 350);  // due lampi: primo accesso da fare
+        break;
       case USCITA: led = (t - inizio_) % 1000 < 500; break;
       case INSERITO: led = (memoria_ || !in_.v12) ? t % 300 < 100 : t % 2000 < 60; break;
       default: led = t % 300 < 100;
@@ -455,7 +478,8 @@ class Centrale {
   Squillo squillo_;
   std::vector<Evento> eventi_;
   ms_t ora_ = 0, inizio_ = 0, fine_ = 0, usata_ = 0, quadroVisto_ = 0, radioDa_ = 0, condAuto_ = 0;
-  ms_t reinserisciDa_ = 0, provaBloccoDa_ = 0, ledFino_ = 0, ascoltaFino_ = 0;
+  ms_t reinserisciDa_ = 0, provaBloccoDa_ = 0, ledFino_ = 0, ascoltaFino_ = 0, recuperoFino_ = 0;
+  bool configurata_ = true, recuperoPremuto_ = false;
   bool sorvegliata_[N_ZONE] = {}, segnalata_[N_ZONE] = {}, inAllarme_[N_ZONE] = {};
   uint8_t conteggi_[N_CAUSE] = {};
   uint32_t telecomandi_ = 0;

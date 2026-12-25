@@ -1,4 +1,4 @@
-// servizi.h - Batterie, auto spostata, tentativi del PIN, lettura di SMS, coordinate e ora.
+// servizi.h - Batterie, auto spostata, lettura di SMS, coordinate e ora.
 // File senza dipendenze da Arduino: si prova anche sul PC (cartella test_pc).
 #pragma once
 #include "configurazione.h"
@@ -149,30 +149,6 @@ class SensoreMovimento {
   ms_t da_ = 0;
 };
 
-// ---------------------------------------------------------------- PIN
-class GuardiaPin {  // cinque errori di fila = 15 minuti di blocco
- public:
-  enum Risposta { GIUSTO, SBAGLIATO, BLOCCATO };
-  uint8_t errori = 0;
-  void avvia(uint8_t e, ms_t t) { errori = e; if (e >= 5) fino_ = t + 900000; }  // un riavvio non azzera il blocco
-  Risposta prova(const std::string &dato, const std::string &pin, ms_t t) {
-    if (t < fino_) return BLOCCATO;
-    if (errori >= 5) errori = 0;
-    if (dato.size() == pin.size() && !pin.empty() && dato == pin) { errori = 0; return GIUSTO; }
-    if (++errori >= 5) { fino_ = t + 900000; return BLOCCATO; }
-    return SBAGLIATO;
-  }
-  int restano(ms_t t) const { return t < fino_ ? (int)((fino_ - t + 999) / 1000) : 0; }
- private:
-  ms_t fino_ = 0;
-};
-
-inline bool pinValido(const std::string &p) {
-  if (p.size() < 4 || p.size() > 8) return false;
-  for (char ch : p) if (ch < '0' || ch > '9') return false;
-  return true;
-}
-
 // ---------------------------------------------------------------- numeri di telefono e SMS
 // Toglie spazi, trattini e punti, trasforma 00 in +. Vuoto se non e' un numero internazionale valido.
 inline std::string normalizzaNumero(const std::string &s) {
@@ -188,7 +164,7 @@ inline std::string normalizzaNumero(const std::string &s) {
 }
 
 enum TipoComando : uint8_t { CMD_IGNOTO, CMD_STATO, CMD_POSIZIONE, CMD_INSERISCI, CMD_DISINSERISCI, CMD_SIRENA_OFF, CMD_BLOCCA, CMD_SBLOCCA };
-struct ComandoSms { TipoComando tipo = CMD_IGNOTO; std::string pin; bool serve_pin = false; };
+struct ComandoSms { TipoComando tipo = CMD_IGNOTO; std::string codice; bool serveCodice = false; };
 
 inline ComandoSms leggiComando(const std::string &testo) {
   std::vector<std::string> p;
@@ -205,8 +181,8 @@ inline ComandoSms leggiComando(const std::string &testo) {
   else if (p.size() == 2 && p[0] == "SIRENA" && p[1] == "OFF") r.tipo = CMD_SIRENA_OFF;
   else if (p.size() <= 2 && (p[0] == "DISINSERISCI" || p[0] == "BLOCCA" || p[0] == "SBLOCCA")) {
     r.tipo = p[0] == "BLOCCA" ? CMD_BLOCCA : p[0] == "SBLOCCA" ? CMD_SBLOCCA : CMD_DISINSERISCI;
-    r.serve_pin = true;
-    if (p.size() == 2) r.pin = p[1];
+    r.serveCodice = true;
+    if (p.size() == 2) r.codice = p[1];
   }
   return r;
 }

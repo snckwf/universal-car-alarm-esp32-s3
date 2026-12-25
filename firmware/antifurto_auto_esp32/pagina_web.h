@@ -30,7 +30,6 @@ button:disabled{opacity:.45;cursor:default}
 .striscia button{min-height:38px;padding:6px 12px;background:transparent;border-color:currentColor;flex:none}
 #persa{background:var(--ink);color:var(--sf)}
 #officina{background:#f2b632;color:#1d1500}
-#pindef{background:var(--carta);border:1px solid var(--avv);font-weight:500;font-size:.9rem}
 /* testata di stato */
 .testa{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 #stato{font-size:1.65rem;font-weight:750;letter-spacing:-.01em;line-height:1.15}
@@ -82,6 +81,17 @@ details>div{padding:0 14px 12px}
 .salva{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));display:flex;gap:8px;padding:8px 0;background:var(--sf)}
 .salva button{flex:1}.primo{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:650}
 .pericolo{color:var(--ko);border-color:var(--ko)}
+/* accesso */
+.fuori nav,.fuori .int{display:none}
+#p-acc{padding-top:14px}#p-acc h1{font-size:1.5rem;text-align:center;margin:6px 0}#p-acc>.nota{text-align:center;max-width:32ch;margin:0 auto 14px}
+#punti{display:flex;justify-content:center;gap:14px;margin:18px 0 6px}#punti i{width:18px;height:18px;border-radius:50%;border:2px solid var(--acc)}#punti i.p{background:var(--acc)}
+#a-err{text-align:center;min-height:2.8em;margin:4px 0;font-weight:600}
+#tasti{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:330px;margin:0 auto}#tasti button{min-height:74px;font-size:1.75rem;font-weight:600;border-radius:18px;padding:0}#tasti .pic{font-size:1rem;font-weight:500}
+.link{display:block;margin:16px auto 0;border:0;background:none;color:var(--acc);text-decoration:underline}
+#a-moduli label{display:block;font-weight:600;margin-top:10px}#a-moduli small{display:block;font-weight:400;color:var(--sec)}
+#a-moduli input{width:100%;min-height:50px;font-size:1.15rem;border:1px solid var(--spento);border-radius:10px;background:var(--sf);padding:6px 12px;margin-top:4px}
+#a-moduli button{width:100%;min-height:52px;margin-top:14px}#a-moduli ol{margin:6px 0 0;padding-left:20px}#a-moduli li{margin-bottom:4px}
+#esci{min-height:36px;padding:4px 14px;margin-left:10px}
 /* prove, registro */
 .prova{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--riga)}.prova:first-of-type{border-top:0}
 .prova button{grid-row:span 2;min-width:84px}.prova small{color:var(--sec)}
@@ -95,13 +105,17 @@ dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,360px);background
 dialog input{font-size:1.4rem;margin:6px 0 4px}dialog .due{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 #avviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));background:var(--ink);color:var(--sf);padding:11px 16px;border-radius:12px;width:max-content;max-width:92vw;z-index:5}
 @media(prefers-reduced-motion:reduce){.zona,.zona .pan{transition:none}.zona.al .pan,.lampeggia .fr{animation-duration:2s}}
-</style></head><body>
+</style></head><body class="fuori">
 <main>
+<section id="p-acc" hidden><h1 id="a-tit"></h1><p id="a-txt" class="nota"></p>
+ <div id="a-tast" hidden><div id="punti" role="img" aria-label="Cifre inserite"></div><p id="a-err" class="bassa" role="alert"></p><div id="tasti"></div><button class="link" id="a-dim">Password dimenticata</button></div>
+ <div id="a-moduli"></div></section>
+<div class="int">
 <div id="persa" class="striscia" role="alert" hidden><span id="persat">Collegamento perso</span></div>
 <div id="officina" class="striscia" role="status" hidden><span>OFFICINA: antifurto disattivato, blocco motore rilasciato</span><button id="riattiva">Riattiva</button></div>
 
 <section id="p-auto">
- <div class="testa"><div id="stato" role="status">In attesa dei dati</div><div id="ora" class="nota num"></div></div>
+ <div class="testa"><div id="stato" role="status">In attesa dei dati</div><div><span id="ora" class="nota num"></span><button id="esci">Esci</button></div></div>
  <div id="dett"></div>
  <svg id="auto" viewBox="-40 8 380 392" role="img" aria-label="Auto vista dall'alto">
   <g transform="translate(150 0) scale(1.36 1) translate(-150 0)">
@@ -125,11 +139,10 @@ dialog input{font-size:1.4rem;margin:6px 0 4px}dialog .due{display:grid;grid-tem
  <ul id="zone"></ul>
  <button id="grande" disabled>INSERISCI</button>
  <div class="rapide"><button id="b-sirena">Ferma sirena</button><button id="b-trova">Trovami</button><a class="bot" id="b-mappa" target="_blank" rel="noopener noreferrer">Mappa</a></div>
- <div id="pindef" class="striscia" hidden><span>Il PIN è ancora quello di serie: cambialo in Impostazioni, Rete e accesso.</span></div>
  <div class="carta"><dl class="righe num"><dt>Batteria auto</dt><dd id="r-va">–</dd><dt>Tampone</dt><dd id="r-vt">–</dd><dt>Modem</dt><dd id="r-mo">–</dd><dt>GPS</dt><dd id="r-gps">–</dd><dt>Ultimo evento</dt><dd id="r-ult">–</dd></dl></div>
  <div class="carta"><h2>Modi speciali</h2>
   <div class="prova"><span>Traghetto o carro attrezzi</span><button id="b-tragh">Inserisci</button><small>Inserisce senza sensore di movimento e GPS, solo per questa volta</small></div>
-  <div class="prova"><span>Officina</span><button id="b-off">Attiva</button><small>Antifurto disattivato e motore libero finché non lo riattivi con il PIN</small></div></div>
+  <div class="prova"><span>Officina</span><button id="b-off">Attiva</button><small>Antifurto disattivato e motore libero finché non lo riattivi. Serve la password</small></div></div>
 </section>
 
 <section id="p-imp" hidden><h1>Impostazioni</h1><p id="imp-no" class="nota"></p><form id="form" autocomplete="off"></form></section>
@@ -139,14 +152,14 @@ dialog input{font-size:1.4rem;margin:6px 0 4px}dialog .due{display:grid;grid-tem
  <div class="carta" id="prove"></div></section>
 
 <section id="p-reg" hidden><h1>Registro</h1><div class="carta"><label style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="solo" style="width:22px;height:22px;accent-color:var(--acc)">Solo allarmi</label><ul id="lista" class="num"></ul></div></section>
-</main>
+</div></main>
 <nav><div>
  <button data-p="auto" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 16V12L6.5 6.5H17.5L20 12V16ZM4 12H20M7 16V18.5M17 16V18.5"/></svg>Auto</button>
  <button data-p="imp"><svg viewBox="0 0 24 24"><path d="M4 7H20M4 12H20M4 17H20"/><path fill="currentColor" d="M8 5V9M16 10V14M10 15V19"/></svg>Impostazioni</button>
  <button data-p="prove"><svg viewBox="0 0 24 24"><path d="M9 4H15M10 4V10L5 19H19L14 10V4M7.5 15H16.5"/></svg>Prove</button>
  <button data-p="reg"><svg viewBox="0 0 24 24"><path d="M6 4H18V20H6ZM9 9H15M9 13H15"/></svg>Registro</button>
 </div></nav>
-<dialog id="dlg"><form method="dialog" id="dform"><h2 id="dtit"></h2><p id="dtxt" class="nota"></p><input id="dpin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" aria-label="PIN"><p id="derr" class="bassa" role="alert"></p><div class="due"><button type="button" id="dno">Annulla</button><button class="primo" id="dsi">Conferma</button></div></form></dialog>
+<dialog id="dlg"><form method="dialog" id="dform"><h2 id="dtit"></h2><p id="dtxt" class="nota"></p><input id="dpas" type="password" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Password di 6 cifre"><p id="derr" class="bassa" role="alert"></p><div class="due"><button type="button" id="dno">Annulla</button><button class="primo" id="dsi">Conferma</button></div></form></dialog>
 <div id="avviso" role="status" hidden></div>
 )PAGINA"
 R"PAGINA(<script>
@@ -157,26 +170,59 @@ let S=null,pag='auto',ultimoOk=0,cfg=null,tAvv;
 const mostra=(i,v)=>{const e=$(i);if(v)e.removeAttribute('hidden');else e.setAttribute('hidden','');};
 function avviso(t){const a=$('avviso');a.textContent=t;a.hidden=false;clearTimeout(tAvv);tAvv=setTimeout(()=>a.hidden=true,3800);}
 
-// ---- rete: comandi solo in POST, il PIN viaggia nel corpo e non resta salvato nella pagina
+// ---- rete: comandi solo in POST, la password viaggia nel corpo e non resta salvata nella pagina
 async function chiama(u,dati){
- const c=new AbortController(),t=setTimeout(()=>c.abort(),dati?6000:2500);
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),dati?15000:2500);
  try{const r=await fetch(u,dati?{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded','X-Centralina':'1'},body:new URLSearchParams(dati),signal:c.signal,cache:'no-store'}:{signal:c.signal,cache:'no-store'});
   let j={};try{j=await r.json();}catch(e){}return{s:r.status,j};}
  catch(e){return{s:0,j:{errore:'Nessuna risposta dalla centralina'}};}finally{clearTimeout(t);}
 }
-async function api(u,dati,titolo){
+// 401 = sessione chiusa: si ricarica la pagina, cosi' non resta a schermo nessun dato. "serve" = operazione delicata, va riscritta la password.
+async function richiesta(u,dati,tit){
  let r=await chiama(u,dati);
- while(r.s===401){if(!await chiediPin(titolo||'Serve il PIN'))return null;r=await chiama(u,dati);}
- if(r.s!==200){avviso(r.j.errore||'Errore '+r.s);return null;}
- return r.j;
+ while(r.j.serve){const p=await finestra(tit||'Conferma con la password','Per questa operazione va scritta di nuovo.',true,'',r.j.errore);if(!p)return null;r=await chiama(u,{...dati,cod:p});}
+ if(r.s===401){location.reload();return null;}
+ return r;
 }
-function finestra(tit,txt,pin,si){return new Promise(ris=>{const d=$('dlg');$('dtit').textContent=tit;$('dtxt').textContent=txt;$('dpin').value='';$('dpin').hidden=!pin;$('derr').textContent='';$('dsi').textContent=si||'Conferma';$('dsi').className=pin?'primo':'pericolo';
- const chiudi=v=>{$('dform').onsubmit=$('dno').onclick=d.oncancel=null;$('dpin').value='';d.close();ris(v);};
+async function api(u,dati,tit){const r=await richiesta(u,dati,tit);if(!r)return null;if(r.s!==200){avviso(r.j.errore||'Errore '+r.s);return null;}return r.j;}
+function finestra(tit,txt,pass,si,err){return new Promise(ris=>{const d=$('dlg');$('dtit').textContent=tit;$('dtxt').textContent=txt;$('dpas').value='';$('dpas').hidden=!pass;$('derr').textContent=err||'';$('dsi').textContent=si||'Conferma';$('dsi').className=pass?'primo':'pericolo';
+ const chiudi=v=>{$('dform').onsubmit=$('dno').onclick=d.oncancel=null;$('dpas').value='';d.close();ris(v);};
  $('dno').onclick=()=>chiudi(false);d.oncancel=e=>{e.preventDefault();chiudi(false);};
- $('dform').onsubmit=async e=>{e.preventDefault();if(!pin)return chiudi(true);const r=await chiama('/api/accedi',{pin:$('dpin').value});if(r.s===200)chiudi(true);else{$('derr').textContent=r.j.errore||'PIN non accettato';$('dpin').value='';$('dpin').focus();}};
- d.showModal();(pin?$('dpin'):$('dno')).focus();});}
-const chiediPin=t=>finestra(t,'La sessione resta aperta per 5 minuti.',true);
+ $('dform').onsubmit=e=>{e.preventDefault();if(!pass)return chiudi(true);const p=$('dpas').value;if(/^\d{6}$/.test(p))chiudi(p);else $('derr').textContent='Servono 6 cifre';};
+ d.showModal();(pass?$('dpas'):$('dno')).focus();});}
 async function comando(c,v,tit){const r=await api('/api/comando',v===undefined?{c}:{c,v},tit);if(r&&r.msg)avviso(r.msg);aggiorna();return r;}
+
+// ---- accesso
+let A={},scheda='',cifre='',occupato=false,attivo=true;
+for(const e of['pointerdown','keydown'])addEventListener(e,()=>{attivo=true;},true);
+function errAcc(m){$('a-err').textContent=m||'';}
+function punti(){const d=$('punti');d.textContent='';for(let i=0;i<6;i++)d.append(el('i',{className:i<cifre.length?'p':''}));}
+async function tasto(k){if(occupato||scheda!=='accedi')return;if(k==='C')cifre='';else if(k==='D')cifre=cifre.slice(0,-1);else if(cifre.length<6)cifre+=k;punti();if(k!=='C'&&k!=='D')errAcc('');
+ if(cifre.length<6)return;occupato=true;errAcc('Controllo…');const r=await chiama('/api/accedi',{p:cifre});cifre='';occupato=false;punti();if(r.s===200){entra();return;}errAcc(r.j.errore||'Accesso non riuscito');}
+for(const k of['1','2','3','4','5','6','7','8','9','C','0','D'])$('tasti').append(el('button',{type:'button',className:k>'9'?'pic':'',textContent:k==='C'?'Azzera':k==='D'?'Cancella':k,onclick:()=>tasto(k)}));
+addEventListener('keydown',e=>{if($('p-acc').hidden||scheda!=='accedi')return;if(/^\d$/.test(e.key))tasto(e.key);else if(e.key==='Backspace')tasto('D');});
+const cifra=n=>el('input',{name:n,type:'password',inputMode:'numeric',maxLength:6,autocomplete:'new-password',required:true});
+function modulo(campi,bott,fai){const err=el('p',{className:'bassa',role:'alert'}),b=el('button',{className:'primo',textContent:bott}),f=el('form',{autocomplete:'off',noValidate:true},...campi.map(([t,n,i])=>el('label',{},t,...(n?[el('small',{textContent:n})]:[]),i)),err,b);
+ f.onsubmit=async e=>{e.preventDefault();b.disabled=true;err.textContent='Controllo…';const m=await fai(Object.fromEntries(new FormData(f)));err.textContent=m||'';b.disabled=false;};return f;}
+const due=()=>[['Nuova password','6 cifre, non in fila e non ripetute',cifra('p1')],['Ripeti la nuova password','',cifra('p2')]];
+const finito=(t,x)=>{scheda='fine';$('a-tit').textContent=t;$('a-txt').textContent=x;$('a-moduli').textContent='';};
+function schermata(q){scheda=q;cifre='';errAcc('');punti();mostra('a-tast',q==='accedi');const m=$('a-moduli');m.textContent='';
+ const T={accedi:['Accesso','Scrivi la password di 6 cifre'],primo:['Primo accesso','Scegli la password della pagina e quella della rete Wi-Fi. Il quadro deve essere acceso.'],dimenticata:['Password dimenticata','Due strade: un codice via SMS oppure il pulsante nascosto in auto.'],auto:['Nuova password','Recupero in auto attivo: lascia il quadro acceso.']}[q];
+ $('a-tit').textContent=T[0];$('a-txt').textContent=T[1];
+ const nuova=async o=>{const r=await chiama('/api/nuova',o);if(r.s!==200)return r.j.errore||'Non riuscito';await controllaAccesso(true);avviso('Password cambiata: accedi con quella nuova');};
+ const indietro=()=>el('button',{type:'button',className:'link',textContent:'Torna all\'accesso',onclick:()=>schermata('accedi')});
+ if(q==='primo')m.append(el('div',{className:'carta'},modulo([...due(),['Nuova password Wi-Fi','Da 8 a 63 caratteri, meglio almeno 16',el('input',{name:'apw',type:'password',maxLength:63,autocomplete:'new-password'})],['Ripeti la password Wi-Fi','',el('input',{name:'apw2',type:'password',maxLength:63,autocomplete:'new-password'})]],'Salva e proteggi',async o=>{if(o.apw!==o.apw2)return'Le due password Wi-Fi sono diverse';delete o.apw2;const r=await chiama('/api/primo',o);if(r.s!==200)return r.j.errore||'Non riuscito';finito('Fatto','La rete Wi-Fi riparte: ricollegati con la nuova password e ricarica questa pagina.');})));
+ if(q==='auto')m.append(el('div',{className:'carta'},modulo(due(),'Salva la nuova password',o=>nuova({...o,modo:'auto'}))),indietro());
+ if(q==='dimenticata'){const esito=el('p',{className:'nota',role:'status',textContent:'Vale 10 minuti e una volta sola, al massimo 3 richieste al giorno.'}),b=el('button',{type:'button',textContent:'Manda il codice al numero 1',onclick:async()=>{b.disabled=true;const r=await chiama('/api/recupero',{});b.disabled=false;esito.textContent=r.s===200?'Codice in partenza verso il numero 1.':r.j.errore||'Non riuscito';}});
+  m.append(el('div',{className:'carta'},el('h2',{textContent:'Con un SMS'}),esito,b,modulo([['Codice ricevuto','',Object.assign(cifra('temp'),{autocomplete:'one-time-code',type:'text'})],...due()],'Salva la nuova password',o=>nuova({...o,modo:'sms'}))),
+   el('div',{className:'carta'},el('h2',{textContent:'In auto, senza SMS'}),el('ol',{},...['Disinserisci l\'antifurto e accendi il quadro','Tieni premuto il pulsante nascosto per 10 secondi, finché il LED lampeggia veloce','Entro 5 minuti scegli qui la nuova password, senza spegnere il quadro'].map(x=>el('li',{textContent:x})))),indietro());}}
+$('a-dim').onclick=()=>schermata('dimenticata');
+async function controllaAccesso(torna){const r=await chiama('/api/accesso');if(r.s!==200)return;A=r.j;ultimoOk=Date.now();if(scheda==='fine')return;
+ if(A.primo){if(scheda!=='primo')schermata('primo');}else if(A.auto>0){if(scheda!=='auto')schermata('auto');}else if(torna||!scheda||scheda==='primo')schermata('accedi');else if(scheda==='auto'){schermata('accedi');avviso('Recupero in auto finito');}
+ const lib=A.resta>0;for(const b of $('tasti').children)b.disabled=lib;if(scheda==='accedi'&&lib)errAcc('Troppi errori: riprova tra '+Math.ceil(A.resta/60)+' min');else if($('a-err').textContent.startsWith('Troppi'))errAcc('');}
+function entra(){mostra('p-acc',false);document.body.classList.remove('fuori');scheda='';dentro=true;attivo=true;aggiorna();}
+let dentro=false;
+$('esci').onclick=async()=>{await chiama('/api/esci',{});location.reload();};
 
 // ---- pagina Auto
 const STATI=['Disinserito','Uscita','Inserito','Ingresso','ALLARME'];
@@ -201,22 +247,22 @@ function disegna(){
  s.z.forEach((z,i)=>{mostra('z'+i,z.p);if(!z.p)return;let[c,x]=zonaTesto(z);if(i>3)x=x.replace(/a(?=,|$)/g,'o');$('z'+i).setAttribute('class','zona '+c+(z.a?' apre':''));
   const li=()=>el('li',{},el('span',{className:'n',textContent:z.n}),el('span',{className:'s '+c,textContent:x}));ul.append(li());const q=li();q.className='campo';q.lastChild.style.textAlign='right';u2.append(q);});
  const g=$('grande');g.textContent=arm?'DISINSERISCI':s.attesa?'ANNULLA IL BLOCCO IN ATTESA':'INSERISCI';g.className=arm||s.attesa?'dis':'';g.disabled=s.officina;
- $('b-sirena').disabled=!s.sirena;$('b-trova').disabled=s.stato>=3;$('b-tragh').disabled=arm||s.officina;$('b-off').disabled=s.officina;mostra('officina',s.officina);mostra('pindef',s.pindef);
+ $('b-sirena').disabled=!s.sirena;$('b-trova').disabled=s.stato>=3;$('b-tragh').disabled=arm||s.officina;$('b-off').disabled=s.officina;mostra('officina',s.officina);
  const m=$('b-mappa');if(s.gps.ok)m.href='https://maps.google.com/?q='+s.gps.lat.toFixed(6)+','+s.gps.lon.toFixed(6);else m.removeAttribute('href');
  const va=$('r-va');va.textContent=s.v12?volt(s.va):'assente';va.className=!s.v12||s.bassa?'bassa':'';$('r-vt').textContent=volt(s.vt);
  const mo=s.modem;$('r-mo').textContent=!mo.p?'in avvio':!mo.sim?'SIM non pronta':!mo.reg?'senza rete':mo.csq>31?'in rete':'segnale '+Math.round(mo.csq/31*100)+' %';
  $('r-gps').textContent=s.gps.ok?(s.gps.quando||'posizione nota')+(s.gps.on?', acceso':''):s.gps.on?'in ricerca':'nessuna posizione';$('r-ult').textContent=s.ult?frase(s.ult)+(s.ult[0]?', '+s.ult[0]:''):'nessuno';
- const no=s.stato!==0;$('imp-no').textContent=no?'Si può salvare solo ad antifurto disinserito.':'';$('prove-no').textContent=no?'Le prove funzionano solo ad antifurto disinserito.':'Le prove chiedono il PIN.';
+ const no=s.stato!==0;$('imp-no').textContent=no?'Si può salvare solo ad antifurto disinserito.':'';$('prove-no').textContent=no?'Le prove funzionano solo ad antifurto disinserito.':'La prova del blocco motore chiede la password.';
  for(const b of document.querySelectorAll('[data-prova],[data-salva]'))b.disabled=no;
  if($('v-tele'))aggiornaProve();
 }
 function persa(){const f=Math.round((Date.now()-ultimoOk)/1000),k=ultimoOk&&f>=4;document.body.classList.toggle('persa',!!k);mostra('persa',k||!ultimoOk&&S===null&&performance.now()>5000);
  $('persat').textContent=ultimoOk?'Collegamento perso: dati fermi da '+f+' s':'Collegamento perso: la centralina non risponde';if(k){$('grande').disabled=true;$('b-sirena').disabled=true;}}
 let inCorso=false;
-async function aggiorna(){if(inCorso)return;inCorso=true;const r=await chiama('/api/stato');inCorso=false;if(r.s===200){S=r.j;ultimoOk=Date.now();disegna();}persa();}
+async function aggiorna(){if(inCorso)return;inCorso=true;const r=await chiama('/api/stato'+(attivo&&dentro?'?u=1':''));attivo=false;inCorso=false;if(r.s===401){if(dentro)location.reload();else{mostra('p-acc',true);await controllaAccesso();}persa();return;}if(r.s===200){if(!dentro)entra();S=r.j;ultimoOk=Date.now();disegna();}persa();}
 
 // ---- registro
-const EVENTI=['Avvio della centralina','Inserito','Sorveglianza attiva','Disinserito','Allarme','Fine allarme','Inserimento annullato','Inserimento rifiutato','Zona aperta, non sorvegliata','Zona di nuovo sorvegliata','Blocco motore in attesa del quadro spento','Blocco motore attivo','Blocco motore rilasciato','Blocco motore sospeso','Sirena fermata','Officina attivata','Officina disattivata','12 V auto assente','Batteria auto bassa','Tampone bassa','Batteria ripristinata','PIN errato','PIN bloccato per 15 minuti','Impostazioni cambiate','Modem riavviato','SMS non inviato','SMS da numero non autorizzato','Wi-Fi spento per batteria bassa','Wi-Fi riacceso','Prova eseguita'];
+const EVENTI=['Avvio della centralina','Inserito','Sorveglianza attiva','Disinserito','Allarme','Fine allarme','Inserimento annullato','Inserimento rifiutato','Zona aperta, non sorvegliata','Zona di nuovo sorvegliata','Blocco motore in attesa del quadro spento','Blocco motore attivo','Blocco motore rilasciato','Blocco motore sospeso','Sirena fermata','Officina attivata','Officina disattivata','12 V auto assente','Batteria auto bassa','Tampone bassa','Batteria ripristinata','Password errata','Accesso bloccato per troppi errori','Impostazioni cambiate','Modem riavviato','SMS non inviato','SMS da numero non autorizzato','Wi-Fi spento per batteria bassa','Wi-Fi riacceso','Prova eseguita','Primo accesso completato','Password cambiata','Password recuperata','Codice temporaneo mandato via SMS','Recupero in auto attivato'];
 const CAUSE={6:'quadro acceso',7:'auto inclinata',8:'vibrazione prolungata',9:'auto spostata (GPS)',10:'12 V auto staccata',11:'12 V auto tornata'};
 const FONTI=['','telecomando','web','SMS','pulsante nascosto','automatico'];
 function frase(v){const[,t,c,f]=v;let x=EVENTI[t]||'Evento '+t;const k=c<6?(S?S.z[c].n:'zona '+(c+1)):CAUSE[c];if(k&&t!==11&&t!==12)x+=': '+k;if(FONTI[f])x+=' ('+FONTI[f]+')';return x;}
@@ -250,37 +296,40 @@ function crea(c){const[k,tit,tipo,x]=c,v=cfg.v[k],[a,b]=lim(k);let e;
  return campo(k,tit,e,(tipo==='v'?'V':x||'')+(a/q!==undefined?' ('+String(a/q).replace('.',',')+'–'+String(b/q).replace('.',',')+')':''));}
 function leggi(c){const[k,,tipo,x]=c,e=campi[k];if(tipo==='b')return e.checked?1:0;if(tipo==='s')return+e.value;if(tipo==='o'){const[h,m]=e.value.split(':');return h*60+ +m;}
  if(tipo==='t')return e.value===''?cfg.v[k]:Math.round(cfg.v[k]*e.value*1000/Math.max(1,S[x]));if(e.value==='')return NaN;return Math.round(e.value*(tipo==='v'?1000:tipo==='d'?10:1));}
-async function impostazioni(){const j=await api('/api/config');if(!j){F.textContent='';F.append(el('p',{textContent:'Per vedere le impostazioni serve il PIN.'}),el('button',{type:'button',textContent:'Inserisci il PIN',onclick:impostazioni}));return;}cfg=j;campi={};F.textContent='';
+async function impostazioni(){const j=await api('/api/config');if(!j)return;cfg=j;campi={};F.textContent='';
  for(const[t,sp,cc,nota]of SEZ){const d=el('div');if(nota)d.append(el('p',{className:'nota',textContent:nota}));
   if(sp==='zone')cfg.nomi.forEach((n,i)=>{const g=el('div',{className:'gruppo'},campo('zn'+i,'Nome',el('input',{value:n,maxLength:16}))),r=(k,ti,o)=>{const e=el('select');o.forEach((y,q)=>e.append(el('option',{value:q,textContent:y})));e.value=cfg.v[k+i];g.append(campo(k+i,ti,e));};
    r('zatt','Uso',['Esclusa','Attiva']);r('zrit','Allarme',['Immediato','Ritardato']);r('znc','Contatto a porta chiusa',['Aperto (NA)','Chiuso (NC)']);d.append(g);});
   if(sp==='sms')for(let i=0;i<3;i++){const g=el('div',{className:'gruppo'},campo('num'+i,'Numero '+(i+1),el('input',{type:'tel',placeholder:cfg.num[i]||'+39…'}),cfg.num[i]?'Salvato. Scrivi 0 per toglierlo':'Con prefisso internazionale'));
    const s=el('div',{className:'spunte'});['Allarmi','Auto spostata','Batterie','Inserimenti'].forEach((y,b)=>{const c=el('input',{type:'checkbox',checked:!!(cfg.v['avv'+i]&1<<b)});campi['avv'+i+'_'+b]=c;s.append(el('label',{},c,y));});g.append(s);d.append(g);}
   for(const c of cc||[])d.append(crea(c));
-  if(sp==='rete')d.append(campo('rete','Nome della rete',el('input',{value:cfg.rete,maxLength:31}),'Meglio neutro, senza la parola antifurto'),campo('apw','Nuova password Wi-Fi',el('input',{type:'password',maxLength:63,autocomplete:'new-password'}),'Da 8 a 63 caratteri. Vuoto = non cambia'),campo('pin1','Nuovo PIN',el('input',{type:'password',inputMode:'numeric',maxLength:8,autocomplete:'new-password'}),'Da 4 a 8 cifre. Vuoto = non cambia'),campo('pin2','Ripeti il PIN',el('input',{type:'password',inputMode:'numeric',maxLength:8,autocomplete:'new-password'})));
+  if(sp==='rete')d.append(campo('rete','Nome della rete',el('input',{value:cfg.rete,maxLength:31}),'Meglio neutro, senza la parola antifurto'),campo('apw','Nuova password Wi-Fi',el('input',{type:'password',maxLength:63,autocomplete:'new-password'}),'Da 8 a 63 caratteri. Vuoto = non cambia'),el('div',{className:'gruppo'},el('b',{textContent:'Cambia la password di 6 cifre'}),...[['vecchia','Password attuale'],['p1','Nuova password'],['p2','Ripeti la nuova']].map(([k,x])=>campo(k,x,el('input',{type:'password',inputMode:'numeric',maxLength:6,autocomplete:k==='vecchia'?'off':'new-password'}))),el('button',{type:'button',textContent:'Cambia password',style:'width:100%;margin-top:6px',onclick:cambiaPassword}),el('p',{className:'nota',style:'margin-top:8px',textContent:'Vale per la pagina e per gli SMS. Dopo il cambio tutti i telefoni devono accedere di nuovo.'})));
   if(sp==='copia'){const f=el('input',{type:'file',accept:'.json,application/json',hidden:true});f.onchange=()=>importa(f);
-   d.append(el('p',{className:'nota',textContent:'La copia non contiene password, PIN e numeri di telefono.'}),el('div',{className:'due',style:'display:grid;gap:8px'},el('button',{type:'button',textContent:'Esporta',onclick:esporta}),el('button',{type:'button',textContent:'Importa',onclick:()=>f.click()}),el('button',{type:'button',className:'pericolo',textContent:'Ripristino di fabbrica',onclick:fabbrica})),f);}
+   d.append(el('p',{className:'nota',textContent:'La copia non contiene password e numeri di telefono.'}),el('div',{className:'due',style:'display:grid;gap:8px'},el('button',{type:'button',textContent:'Esporta',onclick:esporta}),el('button',{type:'button',textContent:'Importa',onclick:()=>f.click()}),el('button',{type:'button',className:'pericolo',textContent:'Ripristino di fabbrica',onclick:fabbrica})),f);}
   F.append(el('details',{open:t==='Auto'},el('summary',{textContent:t}),d));}
  campi.variante.onchange=()=>{const st=campi.variante.value==='1';campi.frmodo.value=st?0:1;campi.blporta.value=st?1:0;avviso('Frecce e blocco motore precompilati per '+(st?'il pulsante start':'la chiave'));};
  const b=el('button',{className:'primo',textContent:'Salva',disabled:!!S&&S.stato!==0});b.dataset.salva=1;F.append(el('div',{className:'salva'},b));}
 function errato(k){const e=campi[k];if(!e)return;const d=e.closest('details');if(d)d.open=true;e.classList.add('errato');e.scrollIntoView({block:'center'});e.focus();}
-async function invia(o,msg){const r=await chiama('/api/config',o);if(r.s===401){if(!await chiediPin('PIN per salvare'))return;return invia(o,msg);}
+async function invia(o,msg){const r=await richiesta('/api/config',o,'Password per salvare');if(!r)return;
  if(r.s!==200){avviso(r.j.errore||'Non salvato');if(r.j.campo)errato(r.j.campo);return;}avviso(r.j.rete?'Salvato. La rete Wi-Fi riparte: ricollegati':msg);cfg=null;if(!r.j.rete)impostazioni();aggiorna();}
+async function cambiaPassword(){const o={cod:campi.vecchia.value,p1:campi.p1.value,p2:campi.p2.value};for(const k of['vecchia','p1','p2'])campi[k].classList.remove('errato');
+ if(!/^\d{6}$/.test(o.cod)){errato('vecchia');avviso('Scrivi la password attuale, 6 cifre');return;}const r=await chiama('/api/password',o);if(r.s===200){avviso('Password cambiata: accedi con quella nuova');setTimeout(()=>location.reload(),1500);return;}
+ if(r.s===401){location.reload();return;}avviso(r.j.errore||'Non riuscito');errato(r.j.campo||'vecchia');}
 F.onsubmit=e=>{e.preventDefault();for(const k in campi)campi[k].classList.remove('errato');const o={};
  for(const[,,cc]of SEZ)for(const c of cc||[]){const n=leggi(c);if(!Number.isFinite(n)){errato(c[0]);avviso('Manca un valore');return;}const[a,b]=lim(c[0]);if(n<a||n>b){errato(c[0]);avviso(c[1]+': valore fuori dai limiti');return;}o[c[0]]=n;}
  for(let i=0;i<6;i++){o['zn'+i]=campi['zn'+i].value;for(const k of['zatt','zrit','znc'])o[k+i]=campi[k+i].value;}
  for(let i=0;i<3;i++){let m=0;for(let b=0;b<4;b++)if(campi['avv'+i+'_'+b].checked)m|=1<<b;o['avv'+i]=m;if(campi['num'+i].value.trim())o['num'+i]=campi['num'+i].value.trim();}
- o.rete=campi.rete.value;if(campi.apw.value)o.apw=campi.apw.value;if(campi.pin1.value||campi.pin2.value){if(campi.pin1.value!==campi.pin2.value){errato('pin2');avviso('I due PIN sono diversi');return;}o.pin=campi.pin1.value;}
+ o.rete=campi.rete.value;if(campi.apw.value)o.apw=campi.apw.value;
  invia(o,'Impostazioni salvate');};
 function esporta(){const t=JSON.stringify({formato:'centralina-1',v:cfg.v,nomi:cfg.nomi,rete:cfg.rete},null,1),a=el('a',{href:URL.createObjectURL(new Blob([t],{type:'application/json'})),download:'centralina-impostazioni.json'});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}
 async function importa(f){let j;try{j=JSON.parse(await f.files[0].text());}catch(e){}f.value='';if(!j||j.formato!=='centralina-1'||typeof j.v!=='object'){avviso('Il file non è una copia valida');return;}
- if(!await finestra('Importare le impostazioni?','I valori attuali vengono sostituiti. Password, PIN e numeri restano quelli di adesso.',false,'Importa'))return;
- const o={};for(const k in cfg.v)if(Number.isInteger(j.v[k]))o[k]=j.v[k];if(Array.isArray(j.nomi))j.nomi.slice(0,6).forEach((n,i)=>o['zn'+i]=String(n));if(typeof j.rete==='string')o.rete=j.rete;invia(o,'Impostazioni importate');}
-async function fabbrica(){if(!await finestra('Ripristino di fabbrica','Cancella impostazioni, numeri, password, PIN e registro. Poi tornano i valori di serie.',false,'Cancella tutto'))return;const r=await api('/api/fabbrica',{conferma:'RIPRISTINA'},'PIN per il ripristino');if(r)avviso('Ripristino fatto: la centralina si riavvia');}
+ if(!await finestra('Importare le impostazioni?','I valori attuali vengono sostituiti. Password e numeri restano quelli di adesso.',false,'Importa'))return;
+ const o={};for(const k in cfg.v)if(Number.isInteger(j.v[k]))o[k]=j.v[k];if(Array.isArray(j.nomi))j.nomi.slice(0,6).forEach((n,i)=>o['zn'+i]=String(n));if(typeof j.rete==='string')o.rete=j.rete;o.importa=1;invia(o,'Impostazioni importate');}
+async function fabbrica(){if(!await finestra('Ripristino di fabbrica','Cancella impostazioni, numeri, password e registro. Poi tornano i valori di serie e il primo accesso va rifatto.',false,'Cancella tutto'))return;const r=await api('/api/fabbrica',{conferma:'RIPRISTINA'},'Password per il ripristino');if(r)avviso('Ripristino fatto: la centralina si riavvia');}
 
 // ---- prove
 const PROVE=[['tele','Telecomando','Ascolta','Premi il telecomando entro 30 s: la pressione viene solo contata','v-tele'],['sirena','Sirena','Prova','Uno squillo'],['led','LED','Prova','Acceso per 3 s'],['frecce','Frecce','Prova','Tre lampeggi'],['sms','SMS di prova','Invia','A tutti i numeri salvati','v-sms'],['gps','GPS','Accendi','','v-gps'],['sensore','Sensore di movimento','Azzera','','v-mov'],['blocco','Blocco motore','Prova','','v-blo']];
-for(const[c,t,b,n,id]of PROVE){const k=el('button',{textContent:b,onclick:()=>comando('prova',c,'PIN per le prove')});k.dataset.prova=c;$('prove').append(el('div',{className:'prova'},el('span',{textContent:t}),k,el('small',{id:id||'v-'+c,textContent:n})));}
+for(const[c,t,b,n,id]of PROVE){const k=el('button',{textContent:b,onclick:()=>comando('prova',c,'Password per la prova')});k.dataset.prova=c;$('prove').append(el('div',{className:'prova'},el('span',{textContent:t}),k,el('small',{id:id||'v-'+c,textContent:n})));}
 let teleDa=null,ascPrima=false;
 function aggiornaProve(){const s=S;if(s.ascolta&&!ascPrima)teleDa=s.tele;ascPrima=s.ascolta;
  $('v-tele').textContent=s.ascolta?'In ascolto: premi il telecomando':teleDa!==null&&s.tele>teleDa?'Ricevuto':teleDa!==null?'Non ricevuto':'Premi il telecomando entro 30 s: la pressione viene solo contata';
@@ -289,9 +338,9 @@ function aggiornaProve(){const s=S;if(s.ascolta&&!ascPrima)teleDa=s.tele;ascPrim
  $('v-blo').textContent=s.prova?'In prova: si rilascia da solo entro 5 s':s.quadro?'Quadro acceso: spegnilo per fare la prova':'Solo a quadro spento, si rilascia da solo dopo 5 s';const b=document.querySelector('[data-prova=blocco]');b.disabled=b.disabled||s.quadro||s.officina;}
 
 // ---- comandi e menu
-$('grande').onclick=()=>S.stato||S.attesa?comando('disinserisci',undefined,'PIN per disinserire'):comando('inserisci');
-$('b-sirena').onclick=()=>comando('sirena',undefined,'PIN per fermare la sirena');$('b-trova').onclick=()=>comando('trovami');$('b-tragh').onclick=()=>comando('traghetto');
-$('b-off').onclick=()=>comando('officina',1,'PIN per il modo officina');$('riattiva').onclick=()=>comando('officina',0,'PIN per riattivare');
+$('grande').onclick=()=>S.stato||S.attesa?comando('disinserisci'):comando('inserisci');
+$('b-sirena').onclick=()=>comando('sirena');$('b-trova').onclick=()=>comando('trovami');$('b-tragh').onclick=()=>comando('traghetto');
+$('b-off').onclick=()=>comando('officina',1,'Password per il modo officina');$('riattiva').onclick=()=>comando('officina',0,'Password per riattivare');
 function vai(p){pag=p;for(const x of['auto','imp','prove','reg'])$('p-'+x).hidden=x!==p;for(const b of document.querySelectorAll('nav button'))b.dataset.p===p?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');scrollTo(0,0);if(p==='reg')registro();if(p==='imp')impostazioni();}
 for(const b of document.querySelectorAll('nav button'))b.onclick=()=>vai(b.dataset.p);
 aggiorna();setInterval(()=>{if(!document.hidden)aggiorna();persa();},1000);

@@ -151,17 +151,15 @@ static void batterie() {
 }
 
 static void testi() {
-  puts("SMS, coordinate, ora, PIN, impostazioni");
+  puts("SMS, coordinate, ora, impostazioni");
   V(leggiComando(" stato ").tipo == CMD_STATO); V(leggiComando("Posizione").tipo == CMD_POSIZIONE); V(leggiComando("sirena  off").tipo == CMD_SIRENA_OFF); V(leggiComando("INSERISCI").tipo == CMD_INSERISCI);
-  auto d = leggiComando("Disinserisci 4821"); V(d.tipo == CMD_DISINSERISCI && d.pin == "4821" && d.serve_pin); V(leggiComando("BLOCCA").pin.empty() && leggiComando("BLOCCA").serve_pin); V(leggiComando("SBLOCCA 1 2").tipo == CMD_IGNOTO); V(leggiComando("").tipo == CMD_IGNOTO); V(leggiComando("INSERISCI 1").tipo == CMD_IGNOTO);
+  auto d = leggiComando("Disinserisci 407182"); V(d.tipo == CMD_DISINSERISCI && d.codice == "407182" && d.serveCodice); V(leggiComando("BLOCCA").codice.empty() && leggiComando("BLOCCA").serveCodice); V(leggiComando("SBLOCCA 1 2").tipo == CMD_IGNOTO); V(leggiComando("").tipo == CMD_IGNOTO); V(leggiComando("INSERISCI 1").tipo == CMD_IGNOTO);
   V(normalizzaNumero("+39 000 000-0000") == "+390000000000"); V(normalizzaNumero("0039 0000000000") == "+390000000000"); V(normalizzaNumero("0000000000").size() == 0 || normalizzaNumero("0000000000")[0] == '+'); V(normalizzaNumero("Banca") == ""); V(normalizzaNumero("+39\"000000000") == "");
   V(testoSms("è à\x1A\x1B ok") == "e a ok"); V(testoSms(std::string(300, 'a')).size() == 160);
   auto p = leggiGpsInfo("+CGPSINFO: 3113.343286,N,12121.234064,E,250326,072809.33,44.1,0.0,0"); V(p.valida && fabs(p.lat - 31.2223881) < 1e-6 && fabs(p.lon - 121.3539011) < 1e-6); V(p.utc == 1774423689);
   p = leggiGpsInfo("+CGPSINFO:3113.343286,S,12121.234064,W,250326,072809.33,44.1,0.0,"); V(p.valida && p.lat < 0 && p.lon < 0);
   for (auto s : {"+CGPSINFO: ,,,,,,,,", "+CGPSINFO:", "", "+CGPSINFO: 31x3.3,N,1,E,1,1", "+CGPSINFO: 9913.3,N,12121.2,E,250326,072809.33", "+CGPSINFO: 3199.3,N,12121.2,E,250326,072809.33", "+CGPSINFO: 0.0,N,0.0,E,250326,072809.33", "+CGPSINFO: 3113.3,N"}) V(!leggiGpsInfo(s).valida);
   V(utcDaRete("26/12/24,18:40:00+04") == 1798134000); V(utcDaRete("80/01/06,00:00:10+00") == 0); V(utcDaRete("70/01/01,00:00:10+00") == 0); V(utcDaRete("boh") == 0);
-  GuardiaPin g; for (int i = 0; i < 4; i++) V(g.prova("0", "1234", 1000) == GuardiaPin::SBAGLIATO); V(g.prova("0", "1234", 1000) == GuardiaPin::BLOCCATO); V(g.prova("1234", "1234", 2000) == GuardiaPin::BLOCCATO);
-  GuardiaPin g2; g2.avvia(g.errori, 0); V(g2.prova("1234", "1234", 899000) == GuardiaPin::BLOCCATO); V(g2.prova("1234", "1234", 901000) == GuardiaPin::GIUSTO); V(g2.errori == 0); V(g2.prova("", "", 901000) == GuardiaPin::SBAGLIATO);
   Config c; c.diSerie(); V(c.errore() == -1); c[K_SIRENA] = 180; V(c.errore() == K_SIRENA); c.diSerie(); c[K_PORTE] = 4; V(c.errore() == K_PORTE); c.diSerie(); c[K_V_RIPRISTINO] = 12100; c[K_V_BASSA] = 12100; V(c.errore() == K_V_RIPRISTINO);
   int32_t n; V(leggiIntero("-5", n) && n == -5); V(!leggiIntero("", n) && !leggiIntero("12a", n) && !leggiIntero("99999999999", n));
 }
