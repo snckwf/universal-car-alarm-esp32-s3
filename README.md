@@ -1,7 +1,7 @@
 # Universal ESP32 Car Alarm with SMS, GPS and Web App
 
 > 📖 **Full article with step-by-step explanations (in Italian):**  
-> **[Antifurto auto universale con ESP32 - www.emgi.it]({{URL_ARTICOLO_EMGI}})**
+> **[Antifurto auto universale con ESP32 - www.emgi.it](https://www.emgi.it/2026/12/25/antifurto-auto-universale-esp32/)**
 >
 > More electronics, Arduino, ESP32, Home Assistant and 3D printing projects at **[www.emgi.it](https://www.emgi.it)**
 
@@ -260,7 +260,7 @@ Chosen from public road tests and manuals, **not verified on the individual cars
 | Kia Sportage (from 2022) | underfloor compartment on petrol versions, smaller on hybrids | B; A on hybrids |
 | Hyundai Kona (from 2023) | large underfloor compartment; on the 2017-2023 series it is a shallow tray | B; A on the previous series |
 | Opel Frontera and Grandland | underfloor compartment | B |
-| Citroen C3 (2017-2024) | one road test reports that there is no underfloor compartment | A |
+| Citroën C3 (from 2024) | one road test reports that there is no underfloor compartment | A |
 | Alfa Romeo Giulia | 12 V battery in the boot, inside the right wing | D |
 | Audi A4 (B8, B9), BMW 3 Series (many generations) | 12 V battery in the boot, usually on the right | D: short supply cable |
 
