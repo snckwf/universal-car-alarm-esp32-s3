@@ -1,8 +1,0 @@
-*.bin
-*.elf
-*.map
-build/
-secrets.h
-Thumbs.db
-desktop.ini
-case/cad/cache/
